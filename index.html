@@ -1,0 +1,4545 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sistem Administrasi Perguruan Tinggi | Ma'had Aly Nurul Jadid</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            brand: {
+              navy: "#0f2744",
+              blue: "#0d5cab",
+              green: "#12805c",
+              mint: "#e8fff4",
+              sky: "#eef6ff"
+            }
+          },
+          fontFamily: {
+            sans: ["Plus Jakarta Sans", "ui-sans-serif", "system-ui"]
+          },
+          boxShadow: {
+            soft: "0 24px 60px rgba(15, 39, 68, 0.10)"
+          }
+        }
+      }
+    };
+  </script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/xlsx/dist/xlsx.full.min.js"></script>
+  <script src="./config.js"></script>
+  <script src="./assets/js/workbook-template-data.js"></script>
+  <script src="./assets/js/workbook-template-b64.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+body {
+  font-family: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  background:
+    radial-gradient(circle at top, rgba(16, 185, 129, 0.2), transparent 28%),
+    radial-gradient(circle at bottom right, rgba(5, 150, 105, 0.12), transparent 24%),
+    linear-gradient(180deg, #ecfdf5 0%, #f0fdf4 38%, #f6fcf8 100%);
+}
+
+body::before,
+body::after {
+  content: "";
+  position: fixed;
+  z-index: -1;
+  border-radius: 9999px;
+  filter: blur(20px);
+  opacity: 0.45;
+  pointer-events: none;
+  animation: ambient-float 12s ease-in-out infinite;
+}
+
+body::before {
+  top: 5rem;
+  right: -3rem;
+  width: 14rem;
+  height: 14rem;
+  background: radial-gradient(circle, rgba(5, 150, 105, 0.16), rgba(5, 150, 105, 0));
+}
+
+body::after {
+  bottom: 4rem;
+  left: -4rem;
+  width: 16rem;
+  height: 16rem;
+  background: radial-gradient(circle, rgba(16, 185, 129, 0.22), rgba(16, 185, 129, 0));
+  animation-delay: -4s;
+}
+
+.glass-panel {
+  background: linear-gradient(145deg, rgba(255, 255, 255, 0.12), rgba(255, 255, 255, 0.04));
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  backdrop-filter: blur(18px);
+}
+
+.feature-tile {
+  border-radius: 1.5rem;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(255, 255, 255, 0.08);
+  padding: 1.1rem;
+}
+
+.panel-card {
+  border-radius: 1.6rem;
+  border: 1px solid rgba(16, 185, 129, 0.1);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.99), rgba(220, 252, 231, 0.96));
+  box-shadow: 0 16px 40px rgba(15, 23, 42, 0.08);
+  transition: transform 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease;
+}
+
+.dashboard-shell {
+  background:
+    radial-gradient(circle at top left, rgba(16, 185, 129, 0.16), transparent 24%),
+    radial-gradient(circle at top right, rgba(34, 197, 94, 0.1), transparent 22%),
+    linear-gradient(180deg, #ecfdf5 0%, #f0fdf4 100%);
+}
+
+.app-header-fixed {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+}
+
+.top-shell {
+  border: 1px solid rgba(16, 185, 129, 0.18);
+  background:
+    radial-gradient(circle at top right, rgba(255, 255, 255, 0.08), transparent 18%),
+    linear-gradient(135deg, #065f46 0%, #047857 48%, #064e3b 100%);
+  box-shadow: 0 20px 40px rgba(15, 23, 42, 0.18);
+  backdrop-filter: blur(18px);
+}
+
+.top-shell.compact {
+  gap: 0.7rem;
+  padding-top: 0.46rem;
+  padding-bottom: 0.46rem;
+  border-radius: 1.1rem;
+}
+
+.top-shell h1 {
+  color: #f8fffb !important;
+}
+
+.top-shell p.text-slate-500 {
+  color: rgba(232, 255, 244, 0.82) !important;
+}
+
+.top-shell nav {
+  background: rgba(255, 255, 255, 0.14) !important;
+}
+
+.top-shell .nav-btn {
+  color: rgba(232, 255, 244, 0.8);
+}
+
+.top-shell .nav-btn.active {
+  background: rgba(255, 255, 255, 0.96);
+  color: #065f46;
+}
+
+.top-shell #logout-button {
+  border-color: rgba(232, 255, 244, 0.2);
+  background: rgba(255, 255, 255, 0.12);
+  color: #f8fffb;
+}
+
+.top-shell #logout-button:hover {
+  background: rgba(255, 255, 255, 0.18);
+}
+
+.top-shell #user-name {
+  color: #e8fff4;
+}
+
+.top-shell #user-role {
+  color: rgba(232, 255, 244, 0.76);
+}
+
+.brand-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  border-radius: 9999px;
+  background: linear-gradient(90deg, rgba(16, 185, 129, 0.16), rgba(5, 150, 105, 0.08));
+  padding: 0.32rem 0.68rem;
+  font-size: 0.64rem;
+  font-weight: 800;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: #e8fff4;
+}
+
+.brand-badge::before {
+  content: "";
+  width: 0.46rem;
+  height: 0.46rem;
+  border-radius: 9999px;
+  background: linear-gradient(135deg, #10b981, #059669);
+  box-shadow: 0 0 0 5px rgba(175, 242, 214, 0.12);
+}
+
+.user-chip {
+  border: 1px solid rgba(16, 185, 129, 0.16);
+  background: linear-gradient(135deg, rgba(236, 253, 245, 0.18), rgba(255, 255, 255, 0.08));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+
+.user-chip.compact {
+  min-width: 11rem;
+  padding: 0.4rem 0.7rem;
+}
+
+.section-kicker {
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: #059669;
+}
+
+.filter-shell {
+  border: 1px solid rgba(16, 185, 129, 0.12);
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.99), rgba(220, 252, 231, 0.97));
+  box-shadow: 0 18px 50px rgba(15, 23, 42, 0.08);
+}
+
+.filter-shell.compact {
+  border-radius: 1.15rem;
+  padding: 0.52rem 0.62rem 0.5rem;
+  box-shadow: 0 14px 34px rgba(17, 56, 90, 0.08);
+}
+
+.filter-shell.compact:hover {
+  transform: none;
+}
+
+.sticky-filter-shell {
+  position: sticky;
+  top: var(--app-header-offset, 108px);
+  z-index: 30;
+  margin-top: 0.28rem;
+  border-top: 1px solid rgba(16, 185, 129, 0.1);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.99), rgba(220, 252, 231, 0.98));
+  padding-top: 0.42rem;
+}
+
+.table-shell {
+  border: 1px solid rgba(16, 185, 129, 0.1);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.99), rgba(220, 252, 231, 0.95));
+  box-shadow: 0 18px 44px rgba(15, 23, 42, 0.08);
+}
+
+.table-shell.compact-table {
+  border-radius: 1.05rem;
+}
+
+.students-table-scroll {
+  max-height: calc(100dvh - var(--app-header-offset, 108px) - 7.8rem);
+  min-height: calc(100dvh - var(--app-header-offset, 108px) - 9.2rem);
+  overflow: auto;
+}
+
+body.students-view-active {
+  overflow: hidden;
+}
+
+body.students-view-active .dashboard-shell {
+  height: 100dvh;
+  min-height: 100dvh;
+  overflow: hidden;
+}
+
+body.students-view-active .app-header-fixed {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 60;
+}
+
+body.students-view-active main.compact-main {
+  display: flex;
+  flex-direction: column;
+  margin-top: var(--app-header-offset, 108px);
+  height: calc(100dvh - var(--app-header-offset, 108px));
+  overflow: hidden;
+}
+
+body.students-view-active .students-view-shell {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  gap: 0.5rem;
+  min-height: 100%;
+  max-height: 100%;
+  overflow: hidden;
+  flex: 1 1 auto;
+}
+
+body.students-view-active .filter-shell.compact {
+  flex: 0 0 auto;
+}
+
+body.students-view-active .sticky-filter-shell {
+  position: static;
+  top: auto;
+  margin-top: 0.28rem;
+  padding-top: 0.42rem;
+}
+
+body.students-view-active .table-shell.compact-table {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  height: 100%;
+}
+
+body.students-view-active .students-table-scroll {
+  flex: 1 1 auto;
+  min-height: 0;
+  max-height: none;
+  height: 100%;
+  overflow: auto;
+}
+
+.table-shell thead {
+  background: linear-gradient(180deg, #dcfce7 0%, #bbf7d0 100%);
+}
+
+.table-shell tbody tr {
+  transition: background-color 0.18s ease;
+}
+
+.table-shell tbody tr:hover {
+  background: rgba(16, 185, 129, 0.05);
+}
+
+.chart-frame {
+  position: relative;
+  width: 100%;
+}
+
+.chart-frame.yearly {
+  height: 18rem;
+}
+
+.chart-frame.program {
+  height: 19rem;
+}
+
+.chart-frame canvas {
+  width: 100% !important;
+  height: 100% !important;
+  display: block;
+}
+
+.filter-chip-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.38rem;
+  align-items: center;
+}
+
+.actions-menu {
+  position: relative;
+}
+
+.actions-menu-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: auto;
+  min-height: auto;
+  padding: 0.1rem 0.2rem;
+  border: 0;
+  background: transparent;
+  color: #047857;
+  box-shadow: none;
+}
+
+.actions-menu-button:hover {
+  background: transparent;
+  color: #10b981;
+}
+
+.actions-menu-dots {
+  display: inline-block;
+  font-size: 1.5rem;
+  font-weight: 900;
+  line-height: 0.7;
+  letter-spacing: 0.06em;
+  line-height: 1;
+}
+
+.actions-menu-panel {
+  position: absolute;
+  top: calc(100% + 0.55rem);
+  right: 0;
+  z-index: 45;
+  min-width: 13rem;
+  border-radius: 1rem;
+  border: 1px solid rgba(17, 56, 90, 0.12);
+  background: rgba(255, 255, 255, 0.98);
+  box-shadow: 0 22px 40px rgba(11, 42, 72, 0.16);
+  padding: 0.45rem;
+}
+
+.actions-menu-item {
+  width: 100%;
+  justify-content: flex-start;
+  border-radius: 0.8rem;
+  padding: 0.68rem 0.8rem;
+  font-size: 0.8rem;
+  box-shadow: none;
+}
+
+.actions-menu-item + .actions-menu-item {
+  margin-top: 0.2rem;
+}
+
+.ghost-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  border-radius: 9999px;
+  border: 1px dashed rgba(17, 56, 90, 0.2);
+  background: rgba(255, 255, 255, 0.8);
+  padding: 0.8rem 1rem;
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: #27455f;
+  transition: background-color 0.18s ease, border-color 0.18s ease, transform 0.18s ease;
+}
+
+.ghost-btn:hover {
+  transform: translateY(-1px);
+  border-color: rgba(19, 122, 82, 0.36);
+  background: rgba(241, 250, 245, 0.96);
+}
+
+.ghost-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.stat-card {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid rgba(16, 185, 129, 0.1);
+  border-radius: 1.6rem;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.99), rgba(220, 252, 231, 0.96));
+  box-shadow: 0 20px 50px rgba(15, 23, 42, 0.1);
+}
+
+.stat-card::after {
+  content: "";
+  position: absolute;
+  inset: auto -2.2rem -2.2rem auto;
+  width: 6.5rem;
+  height: 6.5rem;
+  border-radius: 9999px;
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.3), transparent 68%);
+}
+
+.stat-card-top {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1.15rem 1.15rem 0.85rem;
+}
+
+.stat-card-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.9rem;
+  height: 2.9rem;
+  border-radius: 1rem;
+  font-size: 1.2rem;
+  color: #fff;
+  box-shadow: 0 14px 28px rgba(15, 39, 68, 0.14);
+}
+
+.stat-card-title {
+  font-size: 0.78rem;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #4b677d;
+}
+
+.stat-card-value {
+  margin-top: 0.55rem;
+  font-size: 2.1rem;
+  line-height: 1;
+  font-weight: 800;
+  color: #0b2f53;
+}
+
+.stat-card-meta {
+  padding: 0 1.15rem 1.15rem;
+  font-size: 0.88rem;
+  color: #5f7286;
+}
+
+.panel-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 22px 48px rgba(17, 56, 90, 0.12);
+  border-color: rgba(19, 122, 82, 0.18);
+}
+
+.primary-btn,
+.secondary-btn,
+.nav-btn,
+.pagination-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  border-radius: 9999px;
+  padding: 0.82rem 1.2rem;
+  font-size: 0.92rem;
+  font-weight: 700;
+  transition: transform 0.18s ease, box-shadow 0.18s ease, background-color 0.18s ease;
+}
+
+.compact-btn {
+  padding: 0.5rem 0.78rem;
+  font-size: 0.76rem;
+  gap: 0.4rem;
+}
+
+.primary-btn {
+  background: linear-gradient(135deg, #10b981, #059669);
+  color: #fff;
+  box-shadow: 0 14px 30px rgba(5, 150, 105, 0.24);
+}
+
+.primary-btn:hover,
+.secondary-btn:hover,
+.nav-btn:hover,
+.pagination-btn:hover {
+  transform: translateY(-1px);
+}
+
+.secondary-btn,
+.pagination-btn {
+  border: 1px solid rgba(16, 185, 129, 0.14);
+  background: rgba(255, 255, 255, 0.96);
+  color: #0f172a;
+}
+
+.sync-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  border-radius: 9999px;
+  border: 1px solid rgba(16, 185, 129, 0.24);
+  background: linear-gradient(180deg, #ecfdf5 0%, #d1fae5 100%);
+  padding: 0.65rem 0.95rem;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: #047857;
+  transition: transform 0.18s ease, background-color 0.18s ease, opacity 0.18s ease;
+}
+
+.sync-btn.compact-btn {
+  padding: 0.48rem 0.74rem;
+  font-size: 0.74rem;
+}
+
+.sync-btn:hover {
+  transform: translateY(-1px);
+  background: linear-gradient(180deg, #dcfce7 0%, #bbf7d0 100%);
+}
+
+.sync-btn:disabled {
+  cursor: not-allowed;
+  opacity: 0.65;
+  transform: none;
+}
+
+.sync-btn-icon {
+  width: 1rem;
+  height: 1rem;
+  flex-shrink: 0;
+}
+
+.sync-btn-icon.spin {
+  animation: sync-spin 0.9s linear infinite;
+}
+
+.desktop-only {
+  display: none;
+}
+
+.nav-btn {
+  color: #0f172a;
+  justify-content: center;
+  white-space: nowrap;
+}
+
+.nav-btn.active {
+  background: rgba(255, 255, 255, 0.96);
+  color: #0b2f53;
+  box-shadow: 0 10px 30px rgba(11, 42, 72, 0.12);
+}
+
+#login-template .nav-btn,
+#show-login-button,
+#show-register-button {
+  color: #111827 !important;
+  opacity: 1 !important;
+}
+
+#login-template .nav-btn.active,
+#show-login-button.active,
+#show-register-button.active {
+  color: #111827 !important;
+}
+
+.view-transition {
+  animation: view-fade 0.36s ease;
+}
+
+.reveal-card {
+  opacity: 0;
+  transform: translateY(18px) scale(0.985);
+  animation: reveal-up 0.52s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  animation-delay: calc(var(--reveal-index, 0) * 70ms);
+}
+
+.reveal-row {
+  opacity: 1;
+  transform: none;
+  animation: none;
+}
+
+.pulse-soft {
+  animation: pulse-soft 2.8s ease-in-out infinite;
+}
+
+.form-input {
+  width: 100%;
+  border-radius: 1rem;
+  border: 1px solid rgba(16, 185, 129, 0.14);
+  background: rgba(255, 255, 255, 0.98);
+  padding: 0.82rem 0.92rem;
+  font-size: 0.9rem;
+  color: #0f172a;
+  outline: none;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
+}
+
+.form-input.compact {
+  min-height: 2.02rem;
+  padding: 0.33rem 0.58rem;
+  font-size: 0.72rem;
+}
+
+.form-input:focus {
+  border-color: #10b981;
+  box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.12);
+  transform: translateY(-1px);
+}
+
+.form-label {
+  margin-bottom: 0.42rem;
+  display: block;
+  font-size: 0.79rem;
+  font-weight: 800;
+  letter-spacing: 0.01em;
+  color: #27455f;
+}
+
+.form-field {
+  display: block;
+}
+
+.form-field.span-2 {
+  grid-column: span 2 / span 2;
+}
+
+.table-th {
+  padding: 1rem 1.25rem;
+  text-align: left;
+  font-size: 0.75rem;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #4f657a;
+}
+
+.table-td {
+  padding: 1rem 1.25rem;
+  vertical-align: top;
+}
+
+.compact-table .table-th {
+  padding: 0.58rem 0.72rem;
+  font-size: 0.63rem;
+}
+
+.compact-table .table-td {
+  padding: 0.58rem 0.72rem;
+}
+
+.student-name-cell {
+  max-width: 15rem;
+}
+
+.student-name-block {
+  display: grid;
+  grid-template-columns: 2.6rem minmax(0, 1fr);
+  gap: 0.62rem;
+  align-items: start;
+}
+
+.student-photo {
+  width: 2.6rem;
+  height: 2.6rem;
+  border-radius: 0.8rem;
+  object-fit: cover;
+}
+
+.student-meta {
+  min-width: 0;
+}
+
+.student-meta .name {
+  font-size: 0.9rem;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.student-meta .subline {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.student-tag {
+  margin-top: 0.28rem;
+  display: inline-flex;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  border-radius: 9999px;
+  background: #f1f5f9;
+  padding: 0.2rem 0.5rem;
+  font-size: 0.64rem;
+  font-weight: 700;
+  color: #64748b;
+}
+
+.table-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0.45rem;
+}
+
+.table-actions .secondary-btn {
+  padding: 0.4rem 0.62rem !important;
+  font-size: 0.7rem;
+}
+
+.compact-main {
+  max-width: 100rem;
+}
+
+.sortable {
+  cursor: pointer;
+}
+
+.status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  border-radius: 9999px;
+  padding: 0.48rem 0.85rem;
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+.status-pill.pending {
+  background: #fff1f2;
+  color: #be123c;
+}
+
+.status-pill.validated {
+  background: #ecfdf5;
+  color: #12805c;
+}
+
+.status-pill.locked {
+  background: #eff6ff;
+  color: #0d5cab;
+}
+
+.modal-shell {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  display: grid;
+  place-items: center;
+  padding: 1rem;
+  background:
+    radial-gradient(circle at top, rgba(34, 197, 94, 0.1), transparent 28%),
+    rgba(8, 15, 31, 0.6);
+  backdrop-filter: blur(10px);
+}
+
+.modal-card {
+  width: 100%;
+  max-width: 64rem;
+  max-height: 90vh;
+  overflow: auto;
+  border-radius: 2rem;
+  border: 1px solid rgba(208, 222, 238, 0.9);
+  background:
+    linear-gradient(180deg, rgba(248, 252, 255, 0.96), rgba(255, 255, 255, 0.98)),
+    #fff;
+  padding: 1.2rem;
+  box-shadow: 0 32px 80px rgba(15, 39, 68, 0.24);
+}
+
+.modal-header {
+  position: sticky;
+  top: -1.2rem;
+  z-index: 5;
+  margin: -1.2rem -1.2rem 1.1rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  border-bottom: 1px solid rgba(226, 232, 240, 0.9);
+  background: linear-gradient(135deg, rgba(240, 253, 244, 0.96), rgba(255, 255, 255, 0.97));
+  padding: 1rem 1.2rem 0.95rem;
+  backdrop-filter: blur(14px);
+}
+
+.modal-title-stack {
+  min-width: 0;
+}
+
+.modal-kicker {
+  margin-bottom: 0.3rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  border-radius: 9999px;
+  background: rgba(15, 128, 92, 0.1);
+  padding: 0.3rem 0.65rem;
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: #12805c;
+}
+
+.modal-kicker::before {
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 9999px;
+  background: linear-gradient(135deg, #12805c, #0d5cab);
+  content: "";
+}
+
+.modal-title {
+  font-size: 1.55rem;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  color: #13294b;
+}
+
+.modal-subtitle {
+  margin-top: 0.3rem;
+  max-width: 42rem;
+  font-size: 0.9rem;
+  color: #64748b;
+}
+
+.modal-close-btn {
+  flex-shrink: 0;
+  border-radius: 9999px;
+  padding: 0.62rem 1rem;
+}
+
+.modal-form-grid {
+  display: grid;
+  gap: 0.95rem;
+}
+
+.modal-section-card {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+  border: 1px solid #e2e8f0;
+  border-radius: 1.25rem;
+  background: linear-gradient(135deg, #f8fbff, #f8fafc);
+  padding: 0.95rem 1rem;
+}
+
+.modal-section-content {
+  min-width: 0;
+}
+
+.modal-section-title {
+  font-size: 0.74rem;
+  font-weight: 800;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: #0f766e;
+}
+
+.modal-section-desc {
+  margin-top: 0.3rem;
+  font-size: 0.82rem;
+  line-height: 1.55;
+  color: #64748b;
+}
+
+.modal-section-accent {
+  width: 2.4rem;
+  height: 2.4rem;
+  flex-shrink: 0;
+  border-radius: 1rem;
+  background: linear-gradient(135deg, rgba(18, 128, 92, 0.14), rgba(13, 92, 171, 0.12));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9);
+}
+
+.modal-actions-bar {
+  position: sticky;
+  bottom: -1.2rem;
+  z-index: 4;
+  margin: 0 -1.2rem -1.2rem;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.7rem;
+  border-top: 1px solid rgba(226, 232, 240, 0.95);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.88), rgba(248, 250, 252, 0.98));
+  padding: 1rem 1.2rem 1.1rem;
+  backdrop-filter: blur(12px);
+}
+
+.toast {
+  position: fixed;
+  right: 1.25rem;
+  bottom: 1.25rem;
+  z-index: 50;
+  max-width: min(420px, calc(100vw - 2rem));
+  border-radius: 1.2rem;
+  padding: 1rem 1.1rem;
+  color: #fff;
+  box-shadow: 0 20px 40px rgba(15, 23, 42, 0.22);
+  animation: toast-slide-in 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.toast.success {
+  background: linear-gradient(135deg, #0d5cab, #12805c);
+}
+
+.toast.error {
+  background: linear-gradient(135deg, #dc2626, #be123c);
+}
+
+@keyframes sync-spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes ambient-float {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(0, -12px, 0) scale(1.04);
+  }
+}
+
+@keyframes reveal-up {
+  from {
+    opacity: 0;
+    transform: translateY(18px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes reveal-row {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes view-fade {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes toast-slide-in {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 14px, 0) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes pulse-soft {
+  0%, 100% {
+    box-shadow: 0 0 0 0 rgba(190, 18, 60, 0.12);
+  }
+  50% {
+    box-shadow: 0 0 0 8px rgba(190, 18, 60, 0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+@media (min-width: 640px) {
+  .desktop-only {
+    display: inline;
+  }
+}
+
+@media (max-width: 768px) {
+  html,
+  body {
+    overflow-x: hidden;
+  }
+
+  .modal-card {
+    padding: 1rem;
+    border-radius: 1.5rem;
+  }
+
+  .modal-header {
+    top: -1rem;
+    margin: -1rem -1rem 1rem;
+    align-items: flex-start;
+    flex-direction: column;
+    padding: 0.95rem 1rem 0.9rem;
+  }
+
+  .modal-actions-bar {
+    bottom: -1rem;
+    margin: 0 -1rem -1rem;
+    padding: 0.95rem 1rem 1rem;
+  }
+
+  .form-field.span-2 {
+    grid-column: auto;
+  }
+
+  .nav-btn,
+  .primary-btn,
+  .secondary-btn,
+  .pagination-btn {
+    width: 100%;
+  }
+
+  .filter-shell.compact {
+    position: static;
+    top: auto;
+  }
+
+  .sticky-filter-shell {
+    position: static;
+    top: auto;
+    margin-top: 0.6rem;
+    padding-top: 0.6rem;
+  }
+
+  .students-table-scroll {
+    max-height: none;
+    overflow: visible;
+  }
+
+  .student-name-cell {
+    max-width: none;
+  }
+}
+
+</style>
+</head>
+<body class="min-h-screen bg-slate-100 text-slate-800">
+  <div id="app" class="min-h-screen"></div>
+
+  <template id="login-template">
+    <section class="relative min-h-screen overflow-hidden bg-slate-950">
+      <div class="absolute inset-0 bg-[radial-gradient(circle_at_top_left,_rgba(13,92,171,0.35),_transparent_34%),radial-gradient(circle_at_bottom_right,_rgba(18,128,92,0.30),_transparent_30%)]"></div>
+      <div class="relative mx-auto flex min-h-screen max-w-xl items-center px-4 py-10 sm:px-6">
+          <div class="w-full rounded-[2rem] bg-white p-8 shadow-soft lg:p-10">
+            <div class="mb-8">
+              <p class="text-sm font-semibold uppercase tracking-[0.2em] text-brand-green">Secure Login</p>
+              <h1 class="mt-3 text-3xl font-bold text-brand-navy">Masuk ke Sistem</h1>
+              <p class="mt-2 text-sm leading-6 text-slate-500">Sistem Administrasi Perguruan Tinggi Ma'had Aly Nurul Jadid.</p>
+            </div>
+
+            <div class="mb-6 grid grid-cols-2 gap-2 rounded-2xl bg-slate-100 p-1">
+              <button id="show-login-button" class="nav-btn active" type="button">Login</button>
+              <button id="show-register-button" class="nav-btn" type="button">Daftar Akun</button>
+            </div>
+
+            <form id="login-form" class="space-y-5">
+              <label class="block">
+                <span class="mb-2 block text-sm font-semibold text-slate-600">Username</span>
+                <input class="form-input" name="username" placeholder="Masukkan username" required />
+              </label>
+              <label class="block">
+                <span class="mb-2 block text-sm font-semibold text-slate-600">Password</span>
+                <input class="form-input" type="password" name="password" placeholder="Masukkan password" required />
+              </label>
+              <button class="primary-btn w-full justify-center" type="submit">Masuk ke Dashboard</button>
+            </form>
+
+            <form id="register-form" class="hidden space-y-5">
+              <label class="block">
+                <span class="mb-2 block text-sm font-semibold text-slate-600">Nama Lengkap</span>
+                <input class="form-input" name="fullName" placeholder="Masukkan nama lengkap" required />
+              </label>
+              <label class="block">
+                <span class="mb-2 block text-sm font-semibold text-slate-600">Username</span>
+                <input class="form-input" name="username" placeholder="Buat username" required />
+              </label>
+              <label class="block">
+                <span class="mb-2 block text-sm font-semibold text-slate-600">Password</span>
+                <input class="form-input" type="password" name="password" placeholder="Buat password" required />
+              </label>
+              <label class="block">
+                <span class="mb-2 block text-sm font-semibold text-slate-600">Konfirmasi Password</span>
+                <input class="form-input" type="password" name="confirmPassword" placeholder="Ulangi password" required />
+              </label>
+              <button class="primary-btn w-full justify-center" type="submit">Daftar Sekarang</button>
+            </form>
+
+            <div id="login-message" class="mt-4 hidden rounded-2xl px-4 py-3 text-sm"></div>
+          </div>
+      </div>
+    </section>
+  </template>
+
+  <template id="dashboard-template">
+    <div class="dashboard-shell min-h-screen">
+      <header class="app-header-fixed border-b border-slate-200/70 bg-white/90 backdrop-blur">
+        <div class="top-shell compact compact-main mx-auto mt-2 flex flex-col gap-3 rounded-[1.4rem] px-3 py-2 sm:px-4 lg:px-4 xl:flex-row xl:items-center xl:justify-between">
+          <div class="min-w-0">
+            <p class="brand-badge">Ma'had Aly Nurul Jadid</p>
+            <h1 class="mt-1 whitespace-nowrap text-[1.12rem] font-extrabold leading-tight text-brand-navy sm:text-[1.28rem] lg:text-[1.44rem]">Sistem Administrasi Perguruan Tinggi</h1>
+          </div>
+          <nav class="grid w-full grid-cols-1 gap-1 rounded-[1rem] bg-slate-100 p-1 sm:grid-cols-2 xl:w-auto xl:min-w-[15.5rem]">
+            <button data-view="dashboard" class="nav-btn active">Dashboard</button>
+            <button data-view="students" class="nav-btn">Data Mahasantri</button>
+          </nav>
+          <div class="flex w-full flex-col gap-2 sm:flex-row sm:items-center xl:w-auto">
+            <button id="validate-general-button" class="sync-btn compact-btn hidden" type="button">
+              <svg class="sync-btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M21 12a9 9 0 1 1-2.64-6.36"></path>
+                <path d="M21 3v6h-6"></path>
+              </svg>
+              <span class="desktop-only">Validasi Sheets</span>
+            </button>
+            <div class="user-chip compact rounded-2xl px-3 py-2 text-sm">
+              <p class="font-semibold text-brand-green" id="user-name"></p>
+              <p class="text-slate-500" id="user-role"></p>
+            </div>
+            <button id="logout-button" class="secondary-btn compact-btn justify-center xl:w-auto">Logout</button>
+          </div>
+        </div>
+      </header>
+
+      <main class="compact-main mx-auto px-3 pb-5 pt-0 sm:px-4 sm:pt-0 lg:px-5">
+        <section id="dashboard-view" class="space-y-6">
+          <div class="grid gap-4 md:grid-cols-2 xl:grid-cols-4" id="stat-cards"></div>
+
+          <div class="grid gap-6 xl:grid-cols-[1.4fr_1fr]">
+            <div class="panel-card p-6">
+              <div class="mb-5 flex items-center justify-between">
+                <div>
+                  <h3 class="text-lg font-bold text-brand-navy">Statistik Mahasantri per Tahun</h3>
+                  <p class="text-sm text-slate-500">Monitoring pertumbuhan angkatan.</p>
+                </div>
+              </div>
+              <div class="chart-frame yearly">
+                <canvas id="year-chart"></canvas>
+              </div>
+            </div>
+            <div class="panel-card p-6">
+              <h3 class="text-lg font-bold text-brand-navy">Program Studi</h3>
+              <p class="text-sm text-slate-500">Sebaran mahasantri per prodi.</p>
+              <div class="chart-frame program mt-5">
+                <canvas id="program-chart"></canvas>
+              </div>
+            </div>
+          </div>
+
+          <div class="grid gap-6 xl:grid-cols-[1fr_1fr]">
+            <div class="panel-card p-6">
+              <div class="mb-4 flex items-center justify-between">
+                <div>
+                  <h3 class="text-lg font-bold text-brand-navy">Distribusi Data Per Sheet</h3>
+                  <p class="text-sm text-slate-500">Ringkasan sebaran data mahasantri berdasarkan sheet sumber.</p>
+                </div>
+                <span id="pending-count" class="status-pill pending">0 data</span>
+              </div>
+              <div id="pending-list" class="space-y-3"></div>
+              <div class="mt-4 space-y-3 border-t border-slate-100 pt-4">
+                <h4 class="text-sm font-bold uppercase tracking-[0.16em] text-slate-400">Ringkasan Lengkap</h4>
+                <div id="pending-sheet-summary" class="space-y-3"></div>
+              </div>
+            </div>
+            <div class="panel-card p-6">
+              <h3 class="text-lg font-bold text-brand-navy">Aktivitas Terbaru</h3>
+              <p class="text-sm text-slate-500">Perubahan data terakhir oleh tim administrasi.</p>
+              <div id="activity-list" class="mt-4 space-y-3"></div>
+            </div>
+          </div>
+        </section>
+
+        <section id="students-view" class="students-view-shell hidden space-y-2">
+          <div class="panel-card filter-shell compact">
+            <div class="flex flex-col gap-2 xl:flex-row xl:items-center xl:justify-between">
+              <div>
+                <h2 class="text-base font-bold text-brand-navy">Data Mahasantri</h2>
+              </div>
+              <div id="actions-menu" class="actions-menu self-start xl:self-auto">
+                <button id="actions-menu-button" class="actions-menu-button" type="button" aria-label="Menu aksi">
+                  <span class="actions-menu-dots" aria-hidden="true">...</span>
+                </button>
+                <div id="actions-menu-panel" class="actions-menu-panel hidden">
+                  <button id="import-button" data-menu-action="import" class="secondary-btn actions-menu-item" type="button">Import Excel</button>
+                  <button id="export-excel-button" data-menu-action="export-excel" class="secondary-btn actions-menu-item" type="button">Export Excel</button>
+                  <button id="add-button" data-menu-action="add" class="secondary-btn actions-menu-item" type="button">Tambah Data</button>
+                  <button id="clear-filters-button" data-menu-action="reset" class="ghost-btn actions-menu-item" type="button">Reset Filter</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="sticky-filter-shell">
+              <div class="grid gap-2 md:grid-cols-2 xl:grid-cols-5">
+                <input id="search-input" class="form-input compact xl:col-span-2" placeholder="Cari NIM, nama, email, atau sheet..." />
+                <select id="source-filter" class="form-input compact">
+                  <option value="">Semua Sheet Sumber</option>
+                </select>
+                <select id="year-filter" class="form-input compact">
+                  <option value="">Semua Angkatan</option>
+                </select>
+                <select id="status-filter" class="form-input compact">
+                  <option value="">Semua Status</option>
+                  <option value="Aktif">Aktif</option>
+                  <option value="Lulus">Lulus</option>
+                  <option value="Cuti">Cuti</option>
+                  <option value="Nonaktif">Nonaktif</option>
+                </select>
+              </div>
+              <div class="filter-chip-row mt-2">
+                <div id="active-filter-summary" class="filter-chip-row"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="panel-card table-shell compact-table overflow-hidden">
+            <div class="students-table-scroll overflow-x-auto">
+              <table class="min-w-full table-fixed divide-y divide-slate-200">
+                <thead class="bg-slate-50">
+                  <tr>
+                    <th class="table-th w-[25%]">Mahasantri</th>
+                    <th class="table-th sortable w-[13%]" data-sort="nim">NIM</th>
+                    <th class="table-th sortable w-[20%]" data-sort="program">Program Studi</th>
+                    <th class="table-th sortable w-[10%]" data-sort="entryYear">Tahun Masuk</th>
+                    <th class="table-th sortable w-[12%]" data-sort="academicStatus">Status Akademik</th>
+                    <th class="table-th w-[20%] text-right">Aksi</th>
+                  </tr>
+                </thead>
+                <tbody id="student-table-body" class="divide-y divide-slate-100 bg-white"></tbody>
+              </table>
+            </div>
+            <div class="flex flex-col gap-1.5 border-t border-slate-100 px-5 py-2 text-sm text-slate-500 sm:flex-row sm:items-center sm:justify-between">
+              <p id="table-meta">Menampilkan 0 data</p>
+              <div class="text-right">
+                <p id="table-loader" class="text-sm text-slate-400">Semua data ditampilkan langsung.</p>
+              </div>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <div id="student-modal" class="modal-shell hidden">
+      <div class="modal-card">
+        <div class="modal-header">
+          <div class="modal-title-stack">
+            <p class="modal-kicker">Form Mahasantri</p>
+            <h3 id="modal-title" class="modal-title">Tambah Data</h3>
+            <p class="modal-subtitle">Lengkapi data mahasantri sesuai format workbook Ma'had Aly agar tetap rapi, seragam, dan siap tersinkron ke spreadsheet.</p>
+          </div>
+          <button id="close-modal" class="secondary-btn modal-close-btn">Tutup</button>
+        </div>
+
+        <form id="student-form" class="modal-form-grid md:grid-cols-2">
+          <input type="hidden" name="id" />
+          <div class="modal-section-card md:col-span-2">
+            <div class="modal-section-content">
+              <p class="modal-section-title">Identitas Mahasantri</p>
+              <p class="modal-section-desc">Isi data pokok mahasantri baru sesuai dokumen administrasi agar data inti langsung konsisten.</p>
+            </div>
+            <div class="modal-section-accent" aria-hidden="true"></div>
+          </div>
+          <label class="form-field">
+            <span class="form-label">NIM</span>
+            <input class="form-input" name="nim" placeholder="Contoh: 241235130011" required />
+          </label>
+          <label class="form-field">
+            <span class="form-label">Nomor Statistik Ma'had Aly</span>
+            <input class="form-input" name="statisticsNumber" placeholder="Isi jika tersedia" />
+          </label>
+          <label class="form-field">
+            <span class="form-label">NIK</span>
+            <input class="form-input" name="nik" placeholder="Nomor induk kependudukan" />
+          </label>
+          <label class="form-field">
+            <span class="form-label">Nama Lengkap</span>
+            <input class="form-input" name="fullName" placeholder="Masukkan nama lengkap mahasantri" required />
+          </label>
+          <label class="form-field">
+            <span class="form-label">Tempat Lahir</span>
+            <input class="form-input" name="birthPlace" placeholder="Contoh: Probolinggo" required />
+          </label>
+          <label class="form-field">
+            <span class="form-label">Tanggal Lahir</span>
+            <input class="form-input" type="date" name="birthDate" required />
+          </label>
+          <label class="form-field">
+            <span class="form-label">Jenis Kelamin</span>
+            <select class="form-input" name="gender" required>
+              <option value="Laki-laki">Laki-laki</option>
+              <option value="Perempuan">Perempuan</option>
+            </select>
+          </label>
+          <label class="form-field">
+            <span class="form-label">Asal Negara</span>
+            <input class="form-input" name="countryOrigin" placeholder="Indonesia" />
+          </label>
+          <label class="form-field">
+            <span class="form-label">Tanggal Pertama Masuk Ma'had Aly</span>
+            <input class="form-input" type="date" name="firstEntryDate" />
+          </label>
+          <label class="form-field">
+            <span class="form-label">Nomor HP</span>
+            <input class="form-input" name="phone" placeholder="08xxxxxxxxxx" required />
+          </label>
+          <label class="form-field">
+            <span class="form-label">Jumlah Saudara</span>
+            <input class="form-input" type="number" name="siblingsCount" min="0" placeholder="0" />
+          </label>
+          <label class="form-field">
+            <span class="form-label">Anak Ke</span>
+            <input class="form-input" type="number" name="childOrder" min="1" placeholder="1" />
+          </label>
+          <label class="form-field span-2">
+            <span class="form-label">Alamat Lengkap</span>
+            <textarea class="form-input min-h-[108px]" name="address" placeholder="Masukkan alamat lengkap mahasantri" required></textarea>
+          </label>
+          <label class="form-field">
+            <span class="form-label">Kab./Kota</span>
+            <input class="form-input" name="city" placeholder="Contoh: Probolinggo" />
+          </label>
+          <label class="form-field">
+            <span class="form-label">Provinsi</span>
+            <input class="form-input" name="province" placeholder="Contoh: Jawa Timur" />
+          </label>
+          <div class="modal-section-card md:col-span-2">
+            <div class="modal-section-content">
+              <p class="modal-section-title">Informasi Akademik</p>
+              <p class="modal-section-desc">Program studi mengikuti ketetapan Ma'had Aly, sementara rincian akademik lain bisa dilengkapi sesuai sheet sumber.</p>
+            </div>
+            <div class="modal-section-accent" aria-hidden="true"></div>
+          </div>
+          <label class="form-field">
+            <span class="form-label">Email</span>
+            <input class="form-input" type="email" name="email" placeholder="nama@contoh.ac.id" required />
+          </label>
+          <label class="form-field">
+            <span class="form-label">Program Studi</span>
+            <input class="form-input bg-slate-100 text-slate-600" name="program" readonly />
+          </label>
+          <label class="form-field">
+            <span class="form-label">Tahun Masuk</span>
+            <input class="form-input" type="number" name="entryYear" min="2017" max="2100" placeholder="2026" required />
+          </label>
+          <label class="form-field">
+            <span class="form-label">Status Akademik</span>
+            <select class="form-input" name="academicStatus" required>
+              <option value="Aktif">Aktif</option>
+              <option value="Lulus">Lulus</option>
+              <option value="Cuti">Cuti</option>
+              <option value="Nonaktif">Nonaktif</option>
+            </select>
+          </label>
+          <label class="form-field">
+            <span class="form-label">Tanggal Mulai Aktif/Cuti</span>
+            <input class="form-input" type="date" name="activeStatusDate" />
+          </label>
+          <label class="form-field">
+            <span class="form-label">Jenjang Pendidikan</span>
+            <input class="form-input" name="educationLevel" placeholder="Contoh: S1 / Marhalah Ula" />
+          </label>
+          <label class="form-field">
+            <span class="form-label">Takhasus</span>
+            <input class="form-input" name="takhasus" placeholder="Contoh: Fiqh dan Ushul Fiqh" />
+          </label>
+          <label class="form-field span-2">
+            <span class="form-label">Kekhususan / Konsentrasi</span>
+            <input class="form-input" name="concentration" placeholder="Contoh: Mu'amalat, Munakahat, Nahwu dan Sorrof" />
+          </label>
+          <label class="form-field">
+            <span class="form-label">Semester Yang Sedang Dijalani</span>
+            <input class="form-input" name="currentSemester" placeholder="Contoh: 1 / 2 / 3" />
+          </label>
+          <label class="form-field span-2">
+            <span class="form-label">Asal Jenjang Pendidikan Sebelumnya</span>
+            <input class="form-input" name="previousEducationOrigin" placeholder="Contoh: SMA / Pesantren / Madrasah Aliyah" />
+          </label>
+          <label class="form-field">
+            <span class="form-label">Pendidikan Sebelumnya - Tingkat</span>
+            <input class="form-input" name="previousSchoolLevel" placeholder="Contoh: SLTA" />
+          </label>
+          <label class="form-field">
+            <span class="form-label">Pendidikan Sebelumnya - Kelas</span>
+            <input class="form-input" name="previousSchoolClass" placeholder="Contoh: XII" />
+          </label>
+          <label class="form-field">
+            <span class="form-label">Pendidikan Sebelumnya - Tahun Masuk</span>
+            <input class="form-input" type="number" name="previousSchoolEntryYear" min="2000" max="2100" placeholder="2020" />
+          </label>
+          <label class="form-field">
+            <span class="form-label">Pendidikan Sebelumnya - Fakultas</span>
+            <input class="form-input" name="previousSchoolFaculty" placeholder="Isi jika ada" />
+          </label>
+          <label class="form-field">
+            <span class="form-label">Pendidikan Sebelumnya - Prodi</span>
+            <input class="form-input" name="previousSchoolProgram" placeholder="Isi jika ada" />
+          </label>
+          <div class="modal-section-card md:col-span-2">
+            <div class="modal-section-content">
+              <p class="modal-section-title">Pembiayaan dan Orang Tua / Wali</p>
+              <p class="modal-section-desc">Lengkapi data pembiayaan, ayah/wali, dan ibu/wali bila tersedia di berkas asli mahasantri.</p>
+            </div>
+            <div class="modal-section-accent" aria-hidden="true"></div>
+          </div>
+          <label class="form-field">
+            <span class="form-label">Sumber Utama Biaya Pendidikan</span>
+            <input class="form-input" name="fundingSource" placeholder="Contoh: Orang Tua / Beasiswa" />
+          </label>
+          <label class="form-field">
+            <span class="form-label">Rata-Rata Penghasilan Orang Tua/Wali per Bulan</span>
+            <input class="form-input" name="parentIncome" placeholder="Contoh: 2.000.000 - 3.000.000" />
+          </label>
+          <label class="form-field">
+            <span class="form-label">NIK Ayah / Wali</span>
+            <input class="form-input" name="fatherNik" />
+          </label>
+          <label class="form-field">
+            <span class="form-label">Nama Ayah / Wali</span>
+            <input class="form-input" name="fatherName" />
+          </label>
+          <label class="form-field span-2">
+            <span class="form-label">Tempat / Tanggal Lahir Ayah / Wali</span>
+            <input class="form-input" name="fatherBirthInfo" placeholder="Contoh: Probolinggo, 10-01-1975" />
+          </label>
+          <label class="form-field">
+            <span class="form-label">Pekerjaan Ayah / Wali</span>
+            <input class="form-input" name="fatherJob" />
+          </label>
+          <label class="form-field">
+            <span class="form-label">Pendidikan Ayah / Wali</span>
+            <input class="form-input" name="fatherEducation" />
+          </label>
+          <label class="form-field">
+            <span class="form-label">NIK Ibu / Wali</span>
+            <input class="form-input" name="motherNik" />
+          </label>
+          <label class="form-field">
+            <span class="form-label">Nama Ibu / Wali</span>
+            <input class="form-input" name="motherName" />
+          </label>
+          <label class="form-field span-2">
+            <span class="form-label">Tempat / Tanggal Lahir Ibu / Wali</span>
+            <input class="form-input" name="motherBirthInfo" placeholder="Contoh: Situbondo, 21-07-1980" />
+          </label>
+          <label class="form-field">
+            <span class="form-label">Pekerjaan Ibu / Wali</span>
+            <input class="form-input" name="motherJob" />
+          </label>
+          <label class="form-field">
+            <span class="form-label">Pendidikan Ibu / Wali</span>
+            <input class="form-input" name="motherEducation" />
+          </label>
+          <div class="modal-section-card md:col-span-2">
+            <div class="modal-section-content">
+              <p class="modal-section-title">Beasiswa</p>
+              <p class="modal-section-desc">Isi bila mahasantri menerima bantuan pendidikan atau skema beasiswa tertentu.</p>
+            </div>
+            <div class="modal-section-accent" aria-hidden="true"></div>
+          </div>
+          <label class="form-field">
+            <span class="form-label">Status Penerima Beasiswa</span>
+            <input class="form-input" name="scholarshipStatus" placeholder="Contoh: Baznas / Tidak Ada" />
+          </label>
+          <label class="form-field">
+            <span class="form-label">Beasiswa Mahasantri Miskin</span>
+            <input class="form-input" name="scholarshipPoor" placeholder="Ya / Tidak" />
+          </label>
+          <label class="form-field">
+            <span class="form-label">Beasiswa Bidik Misi</span>
+            <input class="form-input" name="scholarshipBidikMisi" placeholder="Ya / Tidak" />
+          </label>
+          <label class="form-field span-2">
+            <span class="form-label">Sheet Sumber / Kategori Data</span>
+            <select class="form-input" name="sourceSheet" required>
+              <option value="Manual Entry">Manual Entry</option>
+              <option value="2017-2020">2017-2020</option>
+              <option value="2021-2022">2021-2022</option>
+              <option value="2022-2023">2022-2023</option>
+              <option value="2023-2024">2023-2024</option>
+              <option value="2024-2025">2024-2025</option>
+              <option value="Penerima Besiswa">Penerima Besiswa</option>
+              <option value="Data Mahasantri status Siswa">Data Mahasantri status Siswa</option>
+              <option value="Program Tamhidiyah">Program Tamhidiyah</option>
+            </select>
+          </label>
+          <label class="form-field span-2">
+            <span class="form-label">Catatan Administrasi</span>
+            <textarea class="form-input min-h-[90px]" name="adminNotes" placeholder="Tambahkan keterangan penting jika diperlukan"></textarea>
+          </label>
+          <label class="form-field span-2">
+            <span class="form-label">Foto Mahasantri</span>
+            <input class="form-input file:mr-3 file:rounded-full file:border-0 file:bg-brand-sky file:px-4 file:py-2 file:font-semibold file:text-brand-blue" type="file" name="photo" accept="image/*" />
+          </label>
+          <div class="modal-actions-bar md:col-span-2">
+            <button type="submit" class="primary-btn">Simpan Mahasantri</button>
+            <button id="cancel-modal" type="button" class="secondary-btn">Batal</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <div id="import-modal" class="modal-shell hidden">
+      <div class="modal-card max-w-xl">
+        <div class="modal-header">
+          <div class="modal-title-stack">
+            <p class="modal-kicker">Import Spreadsheet</p>
+            <h3 class="modal-title">Upload Data Excel</h3>
+            <p class="modal-subtitle">Unggah workbook untuk menambahkan data mahasantri ke aplikasi secara terstruktur.</p>
+          </div>
+          <button id="close-import-modal" class="secondary-btn modal-close-btn">Tutup</button>
+        </div>
+        <p class="text-sm leading-6 text-slate-500">Format kolom: NIM, Nama, TTL, Alamat, Prodi, Tahun Masuk. Data hasil import akan langsung masuk ke database mahasantri.</p>
+        <form id="import-form" class="mt-5 space-y-4">
+          <input class="form-input file:mr-3 file:rounded-full file:border-0 file:bg-brand-sky file:px-4 file:py-2 file:font-semibold file:text-brand-blue" type="file" name="file" accept=".xlsx,.xls,.csv" required />
+          <div class="flex gap-3">
+            <button class="primary-btn" type="submit">Proses Import</button>
+            <button id="cancel-import" class="secondary-btn" type="button">Batal</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <div id="student-detail-modal" class="modal-shell hidden">
+      <div class="modal-card">
+        <div class="modal-header">
+          <div class="modal-title-stack">
+            <p class="modal-kicker">Detail Mahasantri</p>
+            <h3 class="modal-title">Metadata Workbook</h3>
+            <p class="modal-subtitle">Ringkasan data mahasantri dan field workbook sumber untuk pemeriksaan cepat.</p>
+          </div>
+          <button id="close-detail-modal" class="secondary-btn modal-close-btn">Tutup</button>
+        </div>
+        <div id="student-detail-summary"></div>
+      </div>
+    </div>
+
+    <div id="toast" class="toast hidden"></div>
+  </template>
+
+  <script>
+const API_BASE_URL = window.API_BASE_URL || "http://localhost:3000/api";
+const APP_MODE = window.APP_MODE || "auto";
+const GOOGLE_SHEETS_CONFIG = window.GOOGLE_SHEETS_CONFIG || {};
+const LOCAL_STORAGE_KEY = "manj_admin_local_db_v1";
+const LOCAL_SESSION_KEY = "manj_admin_local_session_v1";
+
+const LOCAL_USERS = [];
+
+const LOCAL_SEED_STUDENTS = [];
+
+const state = {
+  user: null,
+  currentView: "dashboard",
+  students: [],
+  allStudents: [],
+  visibleStudents: [],
+  selectedStudent: null,
+  pagination: { page: 1, totalPages: 1, total: 0, limit: 25 },
+  isLoadingMore: false,
+  filters: {
+    search: "",
+    program: "",
+    sourceSheet: "",
+    entryYear: "",
+    academicStatus: "",
+    validationStatus: "",
+    sortBy: "updatedAt",
+    sortDir: "desc"
+  },
+  charts: {
+    year: null,
+    program: null
+  },
+  programOptions: [],
+  sourceSheetOptions: [],
+  yearOptions: [],
+  studentsLoaded: false,
+  studentsLoading: false,
+  studentRequestId: 0
+};
+
+const googleSheetsBootstrapCache = {
+  data: null,
+  timestamp: 0,
+  promise: null
+};
+
+const dashboardSummaryCache = {
+  data: null,
+  timestamp: 0,
+  promise: null
+};
+
+const app = document.querySelector("#app");
+const runtime = {
+  localMode: APP_MODE === "local",
+  sheetsMode: APP_MODE === "sheets" || (APP_MODE === "auto" && Boolean(GOOGLE_SHEETS_CONFIG.apiBaseUrl))
+};
+const MAHASANTRI_SHEET_NAMES = [
+  "Program Tamhidiyah",
+  "2017-2020",
+  "2021-2022",
+  "2022-2023",
+  "2023-2024",
+  "2024-2025",
+  "Penerima Besiswa",
+  "Data Mahasantri status Siswa",
+];
+
+const SOURCE_SHEET_LABELS = {};
+const FIXED_PROGRAM_NAME = "Fiqh dan Ushul Fiqh (fiqh wa ushuluhu)";
+
+function getLocalDb() {
+  const raw = localStorage.getItem(LOCAL_STORAGE_KEY);
+  if (raw) return JSON.parse(raw);
+  const initial = { users: LOCAL_USERS, students: LOCAL_SEED_STUDENTS };
+  localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(initial));
+  return initial;
+}
+
+function saveLocalDb(db) {
+  localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(db));
+}
+
+function getLocalSession() {
+  const raw = localStorage.getItem(LOCAL_SESSION_KEY);
+  return raw ? JSON.parse(raw) : null;
+}
+
+function setLocalSession(user) {
+  localStorage.setItem(LOCAL_SESSION_KEY, JSON.stringify(user));
+}
+
+function clearLocalSession() {
+  localStorage.removeItem(LOCAL_SESSION_KEY);
+}
+
+function getDemoUser(credentials) {
+  return LOCAL_USERS.find(
+    (item) => item.username === credentials.username && item.password === credentials.password
+  );
+}
+
+function buildManualRawFields(payload) {
+  return {
+    nim: { label: "NIM", value: payload.nim || "" },
+    nama_lengkap_mahasantri: { label: "Nama Lengkap Mahasantri", value: payload.fullName || "" },
+    nomor_statistik_mahad_aly: { label: "Nomor Statistik Ma'had Aly", value: payload.statisticsNumber || "" },
+    nik: { label: "NIK", value: payload.nik || "" },
+    tempat_lahir: { label: "Tempat Lahir", value: payload.birthPlace || "" },
+    tanggal_lahir: { label: "Tanggal Lahir", value: payload.birthDate || "" },
+    jenis_kelamin: { label: "Jenis Kelamin", value: payload.gender || "" },
+    asal_negara: { label: "Asal Negara", value: payload.countryOrigin || "" },
+    tanggal_pertama_masuk_mahad_aly: { label: "Tanggal Pertama Masuk Ma'had Aly", value: payload.firstEntryDate || "" },
+    alamat: { label: "Alamat", value: payload.address || "" },
+    kab_kota: { label: "Kab./Kota", value: payload.city || "" },
+    provinsi: { label: "Provinsi", value: payload.province || "" },
+    jumlah_saudara: { label: "Jumlah Saudara", value: payload.siblingsCount || "" },
+    anak_ke: { label: "Anak Ke", value: payload.childOrder || "" },
+    email: { label: "Email", value: payload.email || "" },
+    program_studi: { label: "Program Studi", value: payload.program || "" },
+    tahun_masuk: { label: "Tahun Masuk", value: payload.entryYear || "" },
+    status_akademik: { label: "Status Akademik", value: payload.academicStatus || "" },
+    tanggal_mulai_aktif_cuti: { label: "Tanggal Mulai Aktif/Cuti", value: payload.activeStatusDate || "" },
+    jenjang_pendidikan: { label: "Jenjang Pendidikan", value: payload.educationLevel || "" },
+    takhasus: { label: "Takhasus", value: payload.takhasus || "" },
+    kekhususan_konsentrasi: { label: "Kekhususan/Konsentrasi", value: payload.concentration || "" },
+    semester_sedang_dijalani: { label: "Semester Yang Sedang Dijalani", value: payload.currentSemester || "" },
+    asal_jenjang_pendidikan_sebelumnya: { label: "Asal Jenjang Pendidikan Sebelumnya", value: payload.previousEducationOrigin || "" },
+    jenjang_pendidikan_sebelumnya_tingkat: { label: "Jenjang Pendidikan Sebelumnya - Tingkat", value: payload.previousSchoolLevel || "" },
+    jenjang_pendidikan_sebelumnya_kelas: { label: "Jenjang Pendidikan Sebelumnya - Kelas", value: payload.previousSchoolClass || "" },
+    jenjang_pendidikan_sebelumnya_tahun_masuk: { label: "Jenjang Pendidikan Sebelumnya - Tahun Masuk", value: payload.previousSchoolEntryYear || "" },
+    jenjang_pendidikan_sebelumnya_fakultas: { label: "Jenjang Pendidikan Sebelumnya - Fakultas", value: payload.previousSchoolFaculty || "" },
+    jenjang_pendidikan_sebelumnya_prodi: { label: "Jenjang Pendidikan Sebelumnya - Prodi", value: payload.previousSchoolProgram || "" },
+    sumber_utama_biaya_pendidikan: { label: "Sumber Utama Biaya Pendidikan", value: payload.fundingSource || "" },
+    rata_rata_penghasilan_orangtua_wali_per_bulan: { label: "Rata-Rata Penghasilan Orangtua/Wali per Bulan", value: payload.parentIncome || "" },
+    nik_ayah_wali: { label: "NIK Ayah/Wali", value: payload.fatherNik || "" },
+    nama_ayah_wali: { label: "Nama Ayah/Wali", value: payload.fatherName || "" },
+    tempat_tanggal_lahir_ayah_wali: { label: "TEMPAT/TGL.LAHIR Ayah/Wali", value: payload.fatherBirthInfo || "" },
+    nik_ibu_wali: { label: "NIK Ibu/Wali", value: payload.motherNik || "" },
+    nama_ibu_wali: { label: "Nama Ibu/Wali", value: payload.motherName || "" },
+    tempat_tanggal_lahir_ibu_wali: { label: "TEMPAT/TGL.LAHIR Ibu/Wali", value: payload.motherBirthInfo || "" },
+    pekerjaan_ayah_wali: { label: "Pekerjaan Orangtua/Wali Ayah/Wali", value: payload.fatherJob || "" },
+    pekerjaan_ibu_wali: { label: "Pekerjaan Orangtua/Wali Ibu/Wali", value: payload.motherJob || "" },
+    pendidikan_ayah_wali: { label: "Pendidikan Orangtua/Wali Ayah/Wali", value: payload.fatherEducation || "" },
+    pendidikan_ibu_wali: { label: "Pendidikan Orangtua/Wali Ibu/Wali", value: payload.motherEducation || "" },
+    status_penerima_beasiswa: { label: "Status Penerima Beasiswa", value: payload.scholarshipStatus || "" },
+    status_penerima_beasiswa_miskin: { label: "Status Penerima Beasiswa Mahasantri Miskin", value: payload.scholarshipPoor || "" },
+    status_penerima_beasiswa_bidik_misi: { label: "Status Penerima Beasiswa Bidik Misi", value: payload.scholarshipBidikMisi || "" },
+    sheet_sumber: { label: "Sheet Sumber", value: payload.sourceSheet || "" },
+    catatan_administrasi: { label: "Catatan Administrasi", value: payload.adminNotes || "-" }
+  };
+}
+
+function collectStudentFormPayload(formData, fallback = {}) {
+  return {
+    nim: formData.get("nim") || fallback.nim || "",
+    fullName: formData.get("fullName") || fallback.fullName || "",
+    statisticsNumber: formData.get("statisticsNumber") || fallback.statisticsNumber || "",
+    nik: formData.get("nik") || fallback.nik || "",
+    birthPlace: formData.get("birthPlace") || fallback.birthPlace || "",
+    birthDate: formData.get("birthDate") || fallback.birthDate || "",
+    gender: formData.get("gender") || fallback.gender || "Laki-laki",
+    countryOrigin: formData.get("countryOrigin") || fallback.countryOrigin || "Indonesia",
+    firstEntryDate: formData.get("firstEntryDate") || fallback.firstEntryDate || "",
+    address: formData.get("address") || fallback.address || "",
+    city: formData.get("city") || fallback.city || "",
+    province: formData.get("province") || fallback.province || "",
+    siblingsCount: formData.get("siblingsCount") || fallback.siblingsCount || "",
+    childOrder: formData.get("childOrder") || fallback.childOrder || "",
+    phone: formData.get("phone") || fallback.phone || "",
+    email: formData.get("email") || fallback.email || "",
+    program: formData.get("program") || fallback.program || FIXED_PROGRAM_NAME,
+    entryYear: Number(formData.get("entryYear") || fallback.entryYear || new Date().getFullYear()),
+    academicStatus: formData.get("academicStatus") || fallback.academicStatus || "Aktif",
+    activeStatusDate: formData.get("activeStatusDate") || fallback.activeStatusDate || "",
+    educationLevel: formData.get("educationLevel") || fallback.educationLevel || "",
+    takhasus: formData.get("takhasus") || fallback.takhasus || "",
+    concentration: formData.get("concentration") || fallback.concentration || "",
+    currentSemester: formData.get("currentSemester") || fallback.currentSemester || "",
+    previousEducationOrigin: formData.get("previousEducationOrigin") || fallback.previousEducationOrigin || "",
+    previousSchoolLevel: formData.get("previousSchoolLevel") || fallback.previousSchoolLevel || "",
+    previousSchoolClass: formData.get("previousSchoolClass") || fallback.previousSchoolClass || "",
+    previousSchoolEntryYear: formData.get("previousSchoolEntryYear") || fallback.previousSchoolEntryYear || "",
+    previousSchoolFaculty: formData.get("previousSchoolFaculty") || fallback.previousSchoolFaculty || "",
+    previousSchoolProgram: formData.get("previousSchoolProgram") || fallback.previousSchoolProgram || "",
+    fundingSource: formData.get("fundingSource") || fallback.fundingSource || "",
+    parentIncome: formData.get("parentIncome") || fallback.parentIncome || "",
+    fatherNik: formData.get("fatherNik") || fallback.fatherNik || "",
+    fatherName: formData.get("fatherName") || fallback.fatherName || "",
+    fatherBirthInfo: formData.get("fatherBirthInfo") || fallback.fatherBirthInfo || "",
+    motherNik: formData.get("motherNik") || fallback.motherNik || "",
+    motherName: formData.get("motherName") || fallback.motherName || "",
+    motherBirthInfo: formData.get("motherBirthInfo") || fallback.motherBirthInfo || "",
+    fatherJob: formData.get("fatherJob") || fallback.fatherJob || "",
+    motherJob: formData.get("motherJob") || fallback.motherJob || "",
+    fatherEducation: formData.get("fatherEducation") || fallback.fatherEducation || "",
+    motherEducation: formData.get("motherEducation") || fallback.motherEducation || "",
+    scholarshipStatus: formData.get("scholarshipStatus") || fallback.scholarshipStatus || "",
+    scholarshipPoor: formData.get("scholarshipPoor") || fallback.scholarshipPoor || "",
+    scholarshipBidikMisi: formData.get("scholarshipBidikMisi") || fallback.scholarshipBidikMisi || "",
+    sourceSheet: formData.get("sourceSheet") || fallback.sourceSheet || "Manual Entry",
+    adminNotes: formData.get("adminNotes") || fallback.adminNotes || ""
+  };
+}
+
+function buildActorPayload(action) {
+  const username = state.user?.username || "";
+  const fullName = state.user?.fullName || username || "Sistem";
+  return {
+    action,
+    username,
+    fullName,
+    label: username ? `${fullName} (${username})` : fullName,
+    role: state.user?.role || "system"
+  };
+}
+
+function formatActivityAction(action) {
+  const labels = {
+    create: "Tambah data",
+    update: "Perbarui data",
+    delete: "Hapus data",
+    validate: "Validasi sheet",
+    import: "Import Excel"
+  };
+  return labels[action] || "Aktivitas data";
+}
+
+function normalizeSourceSheetLabel(value) {
+  const normalized = String(value || "").trim();
+  return SOURCE_SHEET_LABELS[normalized] || normalized;
+}
+
+function looksLikeNim(value) {
+  const normalized = String(value || "").trim();
+  if (!normalized) return false;
+  return /^[0-9]{8,}$/.test(normalized) || /^MANJ[0-9A-Z-]+$/i.test(normalized);
+}
+
+function normalizeStudentForApp(student) {
+  const nim = String(student.nim || "").trim();
+  const fullName = String(student.fullName || "").trim();
+  const shouldSwap = !looksLikeNim(nim) && looksLikeNim(fullName);
+  return {
+    ...student,
+    nim: shouldSwap ? fullName : nim,
+    fullName: shouldSwap ? nim : fullName,
+    sourceSheet: normalizeSourceSheetLabel(student.sourceSheet || "")
+  };
+}
+
+function normalizeStudentCollection(students = []) {
+  return students.map((student) => normalizeStudentForApp(student));
+}
+
+function sortSourceSheets(items = []) {
+  const preferredOrder = [
+    "Program Tamhidiyah",
+    "2017-2020",
+    "2021-2022",
+    "2022-2023",
+    "2023-2024",
+    "2024-2025",
+    "Penerima Besiswa",
+    "Data Mahasantri status Siswa",
+    "Manual Entry"
+  ];
+  const set = new Set(items);
+  return [
+    ...preferredOrder.filter((item) => set.has(item)),
+    ...items.filter((item) => !preferredOrder.includes(item)).sort()
+  ];
+}
+
+function fileToDataUrl(file) {
+  return new Promise((resolve, reject) => {
+    if (!file) return resolve("");
+    const reader = new FileReader();
+    reader.onload = () => resolve(reader.result);
+    reader.onerror = reject;
+    reader.readAsDataURL(file);
+  });
+}
+
+async function fileToBase64Payload(file) {
+  if (!file || !file.size) return null;
+  const buffer = await file.arrayBuffer();
+  const bytes = new Uint8Array(buffer);
+  let binary = "";
+  const chunkSize = 0x8000;
+  for (let index = 0; index < bytes.length; index += chunkSize) {
+    binary += String.fromCharCode.apply(null, bytes.subarray(index, index + chunkSize));
+  }
+  return {
+    fileName: file.name || "foto-mahasantri.jpg",
+    mimeType: file.type || "image/jpeg",
+    dataBase64: btoa(binary)
+  };
+}
+
+async function uploadPhotoToGoogleDrive(file, studentMeta = {}) {
+  const photoPayload = await fileToBase64Payload(file);
+  if (!photoPayload) return "";
+  const response = await callGoogleSheets("uploadphoto", {
+    ...photoPayload,
+    studentId: studentMeta.studentId || `mhs-${Date.now()}`,
+    fullName: studentMeta.fullName || "Mahasantri"
+  });
+  return response.photo?.url || "";
+}
+
+function normalizeString(value) {
+  return String(value ?? "").replace(/\s+/g, " ").trim();
+}
+
+function slugifyKey(value) {
+  return normalizeString(value)
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "_")
+    .replace(/^_+|_+$/g, "");
+}
+
+function sanitizeCellValue(value) {
+  if (value == null) return "";
+  if (typeof value === "object") {
+    if (value.text) return normalizeString(value.text);
+    if (value.result) return normalizeString(value.result);
+  }
+  return normalizeString(value);
+}
+
+function dedupeLabelSegments(value) {
+  const normalized = normalizeString(value);
+  if (!normalized) return "";
+  const words = normalized.split(" ");
+  const deduped = [];
+  for (const word of words) {
+    if (!deduped.length || deduped[deduped.length - 1].toLowerCase() !== word.toLowerCase()) {
+      deduped.push(word);
+    }
+  }
+  const joined = deduped.join(" ");
+  const half = Math.floor(deduped.length / 2);
+  if (half > 0) {
+    const firstHalf = deduped.slice(0, half).join(" ").toLowerCase();
+    const secondHalf = deduped.slice(half).join(" ").toLowerCase();
+    if (firstHalf && firstHalf === secondHalf) {
+      return deduped.slice(0, half).join(" ");
+    }
+  }
+  return joined;
+}
+
+function collapseRepeatedPhrases(tokens) {
+  const result = tokens.slice();
+  const maxPhraseLength = Math.min(8, Math.floor(result.length / 2));
+  for (let size = maxPhraseLength; size >= 1; size -= 1) {
+    let index = 0;
+    while (index + size < result.length) {
+      const phrase = result.slice(index, index + size).join(" ").toLowerCase();
+      let repeatCount = 1;
+      while (index + size * (repeatCount + 1) <= result.length) {
+        const nextPhrase = result.slice(index + size * repeatCount, index + size * (repeatCount + 1)).join(" ").toLowerCase();
+        if (nextPhrase !== phrase) break;
+        repeatCount += 1;
+      }
+      if (repeatCount > 1) {
+        result.splice(index + size, size * (repeatCount - 1));
+      } else {
+        index += 1;
+      }
+    }
+  }
+  return result;
+}
+
+function prettifyWorkbookLabel(value) {
+  const cleaned = dedupeLabelSegments(value);
+  if (!cleaned) return "";
+  const collapsedTokens = collapseRepeatedPhrases(cleaned.split(" "));
+  const output = [];
+  for (const token of collapsedTokens) {
+    const lower = token.toLowerCase();
+    const last = output[output.length - 1];
+    if (last && last.toLowerCase() === lower) continue;
+    output.push(token);
+  }
+  let text = output.join(" ");
+  const compactPatterns = [
+    [/^NO(\s+NO)*$/i, "No"],
+    [/^Data Diri Mahasantri\s+/i, ""],
+    [/^Aktivitas Belajar Mahasantri\s+/i, ""],
+    [/^Informasi Orangtua\/Wali Mahasantri\s+/i, ""],
+    [/^Informasi Beasiswa\s+/i, ""],
+    [/^Informasi Alamat Tempat Tinggal Mahasantri\s+/i, ""]
+  ];
+  compactPatterns.forEach(([pattern, replacement]) => {
+    text = text.replace(pattern, replacement);
+  });
+  return normalizeString(text);
+}
+
+function buildSheetHeaderMap(rows) {
+  const groupHeader = rows[0] || [];
+  const mainHeader = rows[1] || [];
+  const midHeader = rows[2] || [];
+  const subHeader = rows[3] || [];
+  return Array.from({ length: Math.max(groupHeader.length, mainHeader.length, midHeader.length, subHeader.length) }, (_, index) => {
+    const group = sanitizeCellValue(groupHeader[index]);
+    const primary = sanitizeCellValue(mainHeader[index]);
+    const tertiary = sanitizeCellValue(midHeader[index]);
+    const secondary = sanitizeCellValue(subHeader[index]);
+    const combined = [group, primary, tertiary, secondary].filter(Boolean).join(" ");
+    return {
+      index,
+      label: combined || `Kolom ${index + 1}`,
+      key: slugifyKey(combined || `kolom_${index + 1}`)
+    };
+  });
+}
+
+function findHeaderIndex(headerMap, patterns = []) {
+  const normalizedPatterns = patterns.map((pattern) => normalizeString(pattern).toLowerCase());
+  const matched = headerMap.find(({ label }) => {
+    const normalized = normalizeString(label).toLowerCase();
+    return normalizedPatterns.some((pattern) => normalized.includes(pattern));
+  });
+  return matched ? matched.index : -1;
+}
+
+function getRowValueByHeader(row, headerMap, patterns = [], fallback = "") {
+  const index = findHeaderIndex(headerMap, patterns);
+  if (index < 0) return fallback;
+  return sanitizeCellValue(row[index] ?? fallback);
+}
+
+function parseGender(value) {
+  const normalized = normalizeString(value).toLowerCase();
+  if (["1", "l", "lk", "laki-laki", "laki laki", "male"].includes(normalized)) return "Laki-laki";
+  if (["0", "p", "pr", "perempuan", "female"].includes(normalized)) return "Perempuan";
+  return normalized.includes("perempuan") ? "Perempuan" : "Laki-laki";
+}
+
+function parseAcademicStatus(value, sheetName) {
+  const normalized = normalizeString(value).toLowerCase();
+  if (normalized.includes("lulus")) return "Lulus";
+  if (normalized.includes("cuti")) return "Cuti";
+  if (normalized.includes("nonaktif")) return "Nonaktif";
+  if (normalized.includes("aktif") || normalized === "1" || normalized === "4") return "Aktif";
+  if (sheetName === "Data Mahasantri status Siswa") return "Aktif";
+  return "Aktif";
+}
+
+function buildIsoDate(day, month, year) {
+  const d = Number(day);
+  const m = Number(month);
+  const y = Number(year);
+  if (!d || !m || !y) return "";
+  return `${String(y).padStart(4, "0")}-${String(m).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
+}
+
+function parseEntryYear(sheetName, row, headerMap) {
+  const fromSheet = sheetName.match(/(\d{4})/);
+  const candidates = [
+    getRowValueByHeader(row, headerMap, ["tahun masuk"]),
+    getRowValueByHeader(row, headerMap, ["tanggal pertama masuk ma'had aly thn"]),
+    getRowValueByHeader(row, headerMap, ["tanggal mulai aktif/cuti thn"]),
+    fromSheet?.[1]
+  ];
+  for (const value of candidates) {
+    const year = Number(String(value || "").match(/\d{4}/)?.[0]);
+    if (year >= 2000 && year <= 2100) return year;
+  }
+  return new Date().getFullYear();
+}
+
+function parseProgram(row, headerMap) {
+  const candidates = [
+    getRowValueByHeader(row, headerMap, ["takhasus"]),
+    getRowValueByHeader(row, headerMap, ["kekhususan/konsentrasi"]),
+    getRowValueByHeader(row, headerMap, ["prodi"]),
+    FIXED_PROGRAM_NAME
+  ];
+  for (const candidate of candidates) {
+    const value = normalizeString(candidate);
+    if (value && !/^\d+(\.\d+)?$/.test(value) && value !== "-") {
+      return value;
+    }
+  }
+  return "Belum Ditentukan";
+}
+
+function buildRawFields(row, headerMap) {
+  const rawFields = {};
+  headerMap.forEach(({ key, label, index }) => {
+    const value = sanitizeCellValue(row[index]);
+    if (!value) return;
+    const uniqueKey = rawFields[key] == null ? key : `${key}_${index + 1}`;
+    rawFields[uniqueKey] = {
+      label: dedupeLabelSegments(label),
+      value
+    };
+  });
+  return rawFields;
+}
+
+function extractWorkbookSections(rows) {
+  const sectionStarts = [];
+  rows.forEach((row, index) => {
+    const normalized = row.map((cell) => normalizeLabel(cell)).filter(Boolean);
+    if (normalized.includes("no") && normalized.some((cell) => cell.includes("data diri mahasantri"))) {
+      sectionStarts.push(index);
+    }
+  });
+  if (!sectionStarts.length) {
+    return [{ startIndex: 0, rows }];
+  }
+  return sectionStarts.map((startIndex, index) => ({
+    startIndex,
+    rows: rows.slice(startIndex, sectionStarts[index + 1] ?? rows.length)
+  }));
+}
+
+function normalizeWorkbookRows(rows, sheetName, startIndex = 0) {
+  const headerMap = buildSheetHeaderMap(rows);
+  return rows
+    .slice(4)
+    .map((row, recordIndex) => {
+      const statisticsNumber = getRowValueByHeader(row, headerMap, ["nomor statistik ma'had aly"]);
+      const nim = getRowValueByHeader(row, headerMap, ["nomor induk mahasantri", "(nim)"]);
+      const fullName = getRowValueByHeader(row, headerMap, ["nama lengkap mahasantri"]);
+      if (!fullName) return null;
+      if (
+        /nomor induk|data diri|mahasantri|nim/i.test(nim) ||
+        /nama lengkap|data diri|mahasantri/i.test(fullName)
+      ) {
+        return null;
+      }
+      const rawFields = buildRawFields(row, headerMap);
+      const birthDay = getRowValueByHeader(row, headerMap, ["tanggal lahir tgl"]);
+      const birthMonth = getRowValueByHeader(row, headerMap, ["tanggal lahir bln"]);
+      const birthYear = getRowValueByHeader(row, headerMap, ["tanggal lahir thn"]);
+      const entryDay = getRowValueByHeader(row, headerMap, ["tanggal pertama masuk ma'had aly tgl"]);
+      const entryMonth = getRowValueByHeader(row, headerMap, ["tanggal pertama masuk ma'had aly bln"]);
+      const entryYear = getRowValueByHeader(row, headerMap, ["tanggal pertama masuk ma'had aly thn"]);
+      const activeDay = getRowValueByHeader(row, headerMap, ["tanggal mulai aktif/cuti tgl"]);
+      const activeMonth = getRowValueByHeader(row, headerMap, ["tanggal mulai aktif/cuti bln"]);
+      const activeYear = getRowValueByHeader(row, headerMap, ["tanggal mulai aktif/cuti thn"]);
+      const addressParts = [
+        getRowValueByHeader(row, headerMap, ["alamat"]),
+        getRowValueByHeader(row, headerMap, ["kab./kota"]),
+        getRowValueByHeader(row, headerMap, ["provinsi"])
+      ].filter((value) => value && value !== "0");
+      return {
+        id: `mhs-${Date.now()}-${Math.round(Math.random() * 1e6)}`,
+        nim,
+        fullName,
+        statisticsNumber,
+        nik: getRowValueByHeader(row, headerMap, ["nomor induk kependudukan", " nik "], ""),
+        birthPlace: getRowValueByHeader(row, headerMap, ["tempat lahir"]) || "-",
+        birthDate: buildIsoDate(birthDay, birthMonth, birthYear) || new Date().toISOString().slice(0, 10),
+        gender: parseGender(getRowValueByHeader(row, headerMap, ["jenis kelamin"])),
+        address: addressParts.join(", ") || "-",
+        phone: "-",
+        email: `${(nim || fullName).toLowerCase().replace(/[^a-z0-9]/g, "") || `row${startIndex + recordIndex + 5}`}@manj.local`,
+        program: parseProgram(row, headerMap),
+        entryYear: parseEntryYear(sheetName, row, headerMap),
+        academicStatus: parseAcademicStatus(getRowValueByHeader(row, headerMap, ["status keaktifan"]), sheetName),
+        photoUrl: "",
+        validationStatus: "Belum Validasi",
+        locked: false,
+        sourceSheet: normalizeSourceSheetLabel(sheetName),
+        sourceRowNumber: startIndex + recordIndex + 5,
+        rawFields,
+        countryOrigin: getRowValueByHeader(row, headerMap, ["asal negara"]),
+        firstEntryDate: buildIsoDate(entryDay, entryMonth, entryYear),
+        city: getRowValueByHeader(row, headerMap, ["kab./kota"]),
+        province: getRowValueByHeader(row, headerMap, ["provinsi"]),
+        siblingsCount: getRowValueByHeader(row, headerMap, ["jumlah saudara"]),
+        childOrder: getRowValueByHeader(row, headerMap, ["anak ke"]),
+        activeStatusDate: buildIsoDate(activeDay, activeMonth, activeYear),
+        educationLevel: getRowValueByHeader(row, headerMap, ["jenjang pendidikan"]),
+        takhasus: getRowValueByHeader(row, headerMap, ["takhasus"]),
+        concentration: getRowValueByHeader(row, headerMap, ["kekhususan/konsentrasi"]),
+        currentSemester: getRowValueByHeader(row, headerMap, ["semester yang sedang dijalani"]),
+        previousEducationOrigin: getRowValueByHeader(row, headerMap, ["asal jenjang pendidikan sebelumnya"]),
+        previousSchoolLevel: getRowValueByHeader(row, headerMap, ["tingkat"]),
+        previousSchoolClass: getRowValueByHeader(row, headerMap, ["kelas"]),
+        previousSchoolEntryYear: getRowValueByHeader(row, headerMap, ["tahun masuk"]),
+        previousSchoolFaculty: getRowValueByHeader(row, headerMap, ["fakultas"]),
+        previousSchoolProgram: getRowValueByHeader(row, headerMap, ["prodi"]),
+        fundingSource: getRowValueByHeader(row, headerMap, ["sumber utama biaya pendidikan"]),
+        parentIncome: getRowValueByHeader(row, headerMap, ["rata-rata penghasilan"]),
+        fatherNik: getRowValueByHeader(row, headerMap, ["ayah/wali nik"]),
+        fatherName: getRowValueByHeader(row, headerMap, ["ayah/wali"], ""),
+        fatherBirthInfo: getRowValueByHeader(row, headerMap, ["ayah/wali tempat/tgl.lahir"]),
+        motherNik: getRowValueByHeader(row, headerMap, ["ibu/wali nik"]),
+        motherName: getRowValueByHeader(row, headerMap, ["ibu/wali"], ""),
+        motherBirthInfo: getRowValueByHeader(row, headerMap, ["ibu/wali tempat/tgl.lahir"]),
+        fatherJob: getRowValueByHeader(row, headerMap, ["pekerjaan orangtua/wali ayah/wali"]),
+        motherJob: getRowValueByHeader(row, headerMap, ["pekerjaan orangtua/wali ibu/wali"]),
+        fatherEducation: getRowValueByHeader(row, headerMap, ["pendidikan orangtua/wali ayah/wali"]),
+        motherEducation: getRowValueByHeader(row, headerMap, ["pendidikan orangtua/wali ibu/wali"]),
+        scholarshipStatus: getRowValueByHeader(row, headerMap, ["status penerima beasiswa"]),
+        scholarshipPoor: getRowValueByHeader(row, headerMap, ["status penerima beasiswa mahasantri miskin"]),
+        scholarshipBidikMisi: getRowValueByHeader(row, headerMap, ["status penerima beasiswa bidik misi"]),
+        createdAt: new Date().toISOString(),
+        updatedAt: new Date().toISOString(),
+        validatedAt: null,
+        validatedBy: null
+      };
+    })
+    .filter(Boolean);
+}
+
+function parseMahasantriWorkbook(workbook) {
+  const imported = [];
+  for (const sheetName of MAHASANTRI_SHEET_NAMES) {
+    const sheet = workbook.Sheets[sheetName];
+    if (!sheet) continue;
+    const rows = XLSX.utils.sheet_to_json(sheet, { header: 1, defval: "" });
+    for (const section of extractWorkbookSections(rows)) {
+      for (const student of normalizeWorkbookRows(section.rows, sheetName, section.startIndex)) {
+        imported.push(student);
+      }
+    }
+  }
+  return imported;
+}
+
+function buildDashboardPayload(students, logs = []) {
+  const sourceSheetSummaryMap = students.reduce((acc, student) => {
+    const key = normalizeSourceSheetLabel(student.sourceSheet || "Manual Entry");
+    acc[key] = (acc[key] || 0) + 1;
+    return acc;
+  }, {});
+  const stats = {
+    total: students.length,
+    aktif: students.filter((item) => item.academicStatus === "Aktif").length,
+    lulus: students.filter((item) => item.academicStatus === "Lulus").length,
+    cuti: students.filter((item) => item.academicStatus === "Cuti").length
+  };
+  const yearlyMap = students.reduce((acc, student) => {
+    acc[student.entryYear] = (acc[student.entryYear] || 0) + 1;
+    return acc;
+  }, {});
+  const programMap = students.reduce((acc, student) => {
+    acc[student.program] = (acc[student.program] || 0) + 1;
+    return acc;
+  }, {});
+  const sourceSheetSummary = sortSourceSheets(Object.keys(sourceSheetSummaryMap)).map((name) => ({
+    name,
+    count: sourceSheetSummaryMap[name]
+  }));
+  return {
+    stats,
+    yearlyChart: Object.entries(yearlyMap).map(([year, value]) => ({ year, value })),
+    programChart: Object.entries(programMap).map(([program, value]) => ({ program, value })),
+    pendingValidation: sourceSheetSummary,
+    pendingBySourceSheet: sourceSheetSummary,
+    activities: (logs.length
+      ? logs
+          .slice()
+          .sort((a, b) => new Date(b.createdAt || b.updatedAt || 0) - new Date(a.createdAt || a.updatedAt || 0))
+          .slice(0, 5)
+          .map((log) => ({
+            id: log.id || `${log.studentId}-${log.createdAt}`,
+            title: `${formatActivityAction(log.action)}: ${log.studentName || "Mahasantri"}`,
+            description: `${log.actor || "Sistem"} • ${log.role || "system"} • ${normalizeSourceSheetLabel(log.sourceSheet || "Manual Entry")}`,
+            time: log.createdAt || new Date().toISOString()
+          }))
+      : students
+          .slice()
+          .sort((a, b) => new Date(b.updatedAt) - new Date(a.updatedAt))
+          .slice(0, 5)
+          .map((student) => ({
+            id: student.id,
+            title: `${student.fullName} diperbarui`,
+            description: `${student.program} • ${student.academicStatus} • ${normalizeSourceSheetLabel(student.sourceSheet || "Manual Entry")}`,
+            time: student.updatedAt
+          })))
+  };
+}
+
+function filterAndPaginateLocalStudents(params) {
+  const db = getLocalDb();
+  const page = Number(params.page || 1);
+  const limit = Number(params.limit || 10);
+  const sortBy = params.sortBy || "updatedAt";
+  const sortDir = params.sortDir === "asc" ? 1 : -1;
+  const search = (params.search || "").toLowerCase();
+
+  const filtered = db.students
+    .filter((student) => {
+      const matchSearch =
+      !search ||
+      [
+        student.nim,
+        student.fullName,
+        student.program,
+        student.email,
+        student.sourceSheet,
+        student.academicStatus,
+        student.validationStatus
+      ]
+          .join(" ")
+          .toLowerCase()
+          .includes(search);
+      const matchProgram = !params.program || student.program === params.program;
+      const matchSourceSheet = !params.sourceSheet || student.sourceSheet === params.sourceSheet;
+      const matchYear = !params.entryYear || String(student.entryYear) === String(params.entryYear);
+      const matchStatus = !params.academicStatus || student.academicStatus === params.academicStatus;
+      return matchSearch && matchProgram && matchSourceSheet && matchYear && matchStatus;
+    })
+    .sort((a, b) => {
+      const left = a[sortBy] ?? "";
+      const right = b[sortBy] ?? "";
+      if (left < right) return -1 * sortDir;
+      if (left > right) return 1 * sortDir;
+      return 0;
+    });
+
+  return {
+    data: filtered.slice((page - 1) * limit, page * limit),
+    filterOptions: {
+      programs: [...new Set(db.students.map((student) => student.program))].sort(),
+      sourceSheets: sortSourceSheets([...new Set(db.students.map((student) => student.sourceSheet).filter(Boolean))]),
+      entryYears: [...new Set(db.students.map((student) => student.entryYear).filter(Boolean))].sort((a, b) => Number(b) - Number(a))
+    },
+    pagination: {
+      total: filtered.length,
+      page,
+      limit,
+      totalPages: Math.max(1, Math.ceil(filtered.length / limit))
+    }
+  };
+}
+
+function filterAndPaginateStudents(students, params) {
+  const page = Number(params.page || 1);
+  const limit = Number(params.limit || 10);
+  const sortBy = params.sortBy || "updatedAt";
+  const sortDir = params.sortDir === "asc" ? 1 : -1;
+  const search = (params.search || "").toLowerCase();
+
+  const filtered = students
+    .filter((student) => {
+      const matchSearch =
+        !search ||
+        [
+          student.nim,
+          student.fullName,
+          student.program,
+          student.email,
+          student.sourceSheet,
+          student.academicStatus,
+          student.validationStatus
+        ]
+          .join(" ")
+          .toLowerCase()
+          .includes(search);
+      const matchProgram = !params.program || student.program === params.program;
+      const matchSourceSheet = !params.sourceSheet || student.sourceSheet === params.sourceSheet;
+      const matchYear = !params.entryYear || String(student.entryYear) === String(params.entryYear);
+      const matchStatus = !params.academicStatus || student.academicStatus === params.academicStatus;
+      return matchSearch && matchProgram && matchSourceSheet && matchYear && matchStatus;
+    })
+    .sort((a, b) => {
+      const left = a[sortBy] ?? "";
+      const right = b[sortBy] ?? "";
+      if (left < right) return -1 * sortDir;
+      if (left > right) return 1 * sortDir;
+      return 0;
+    });
+
+  return {
+    data: filtered.slice((page - 1) * limit, page * limit),
+    filterOptions: {
+      programs: [...new Set(students.map((student) => student.program))].sort(),
+      sourceSheets: sortSourceSheets([...new Set(students.map((student) => student.sourceSheet).filter(Boolean))]),
+      entryYears: [...new Set(students.map((student) => student.entryYear).filter(Boolean))].sort((a, b) => Number(b) - Number(a))
+    },
+    pagination: {
+      total: filtered.length,
+      page,
+      limit,
+      totalPages: Math.max(1, Math.ceil(filtered.length / limit))
+    }
+  };
+}
+
+async function localApiFetch(endpoint, options = {}) {
+  const method = (options.method || "GET").toUpperCase();
+  const db = getLocalDb();
+  const currentUser = getLocalSession();
+
+  if (endpoint === "/auth/me") {
+    if (!currentUser) throw new Error("Belum login.");
+    return { user: currentUser };
+  }
+
+  if (endpoint === "/auth/login" && method === "POST") {
+    const credentials = JSON.parse(options.body || "{}");
+    const user = db.users.find((item) => item.username === credentials.username && item.password === credentials.password);
+    if (!user) throw new Error("Mode lokal publik tidak menyediakan akun login bawaan.");
+    const safeUser = {
+      id: user.id,
+      username: user.username,
+      fullName: user.fullName,
+      role: user.role
+    };
+    setLocalSession(safeUser);
+    return { message: "Login berhasil.", user: safeUser };
+  }
+
+  if (endpoint === "/auth/register" && method === "POST") {
+    throw new Error("Pendaftaran akun hanya tersedia saat aplikasi terhubung ke Google Sheets.");
+  }
+
+  if (endpoint === "/auth/logout" && method === "POST") {
+    clearLocalSession();
+    return { message: "Logout berhasil." };
+  }
+
+  if (!currentUser) throw new Error("Sesi login tidak tersedia atau sudah berakhir.");
+
+  if (endpoint === "/dashboard/summary") {
+    return buildDashboardPayload(db.students);
+  }
+
+  if (endpoint.startsWith("/students/export/")) {
+    const type = endpoint.includes("/excel") ? "excel" : "pdf";
+    const params = Object.fromEntries(new URLSearchParams(endpoint.split("?")[1] || ""));
+    const result = filterAndPaginateLocalStudents({ ...params, page: 1, limit: db.students.length || 1 });
+    if (type === "excel") {
+      const csv = [
+        ["NIM", "Nama Lengkap", "Program Studi", "Tahun Masuk", "Status Akademik", "Sheet Sumber"],
+        ...result.data.map((student) => [
+          student.nim,
+          student.fullName,
+          student.program,
+          student.entryYear,
+          student.academicStatus,
+          normalizeSourceSheetLabel(student.sourceSheet || "Manual Entry")
+        ])
+      ]
+        .map((row) => row.map((value) => `"${String(value).replace(/"/g, '""')}"`).join(","))
+        .join("\n");
+      return new Response(new Blob([csv], { type: "text/csv" }));
+    }
+    const printable = `
+      <html><head><title>Laporan Mahasantri</title></head>
+      <body style="font-family: Arial, sans-serif; padding: 24px;">
+      <h2>Laporan Data Mahasantri Ma'had Aly Nurul Jadid</h2>
+      <table border="1" cellspacing="0" cellpadding="8" style="border-collapse: collapse; width: 100%;">
+      <tr><th>NIM</th><th>Nama</th><th>Prodi</th><th>Status</th><th>Sheet</th></tr>
+      ${result.data
+        .map(
+          (student) =>
+            `<tr><td>${student.nim}</td><td>${student.fullName}</td><td>${student.program}</td><td>${student.academicStatus}</td><td>${normalizeSourceSheetLabel(student.sourceSheet || "Manual Entry")}</td></tr>`
+        )
+        .join("")}
+      </table></body></html>`;
+    return new Response(new Blob([printable], { type: "text/html" }));
+  }
+
+  if (endpoint.startsWith("/students/import") && method === "POST") {
+    const formData = options.body;
+    const file = formData.get("file");
+    if (!file) throw new Error("File Excel wajib diunggah.");
+    let imported = [];
+    if (/\.(xlsx|xls)$/i.test(file.name) && window.XLSX) {
+      const buffer = await file.arrayBuffer();
+      const workbook = XLSX.read(buffer, { type: "array" });
+      imported = parseMahasantriWorkbook(workbook);
+    } else {
+      const text = await file.text();
+      const lines = text.split(/\r?\n/).filter(Boolean);
+      const headers = lines.shift().split(",").map((item) => item.trim());
+      imported = lines
+        .map((line) => line.split(","))
+        .map((cols) => Object.fromEntries(headers.map((header, index) => [header, cols[index] || ""])))
+        .filter((row) => row.NIM || row.Nama)
+        .map((row) => ({
+          id: `mhs-${Date.now()}-${Math.round(Math.random() * 1e4)}`,
+          nim: String(row.NIM || "").trim(),
+          fullName: String(row.Nama || "").trim(),
+          birthPlace: String(row.TTL || "").split(",")[0]?.trim() || "-",
+          birthDate: new Date().toISOString().slice(0, 10),
+          gender: "Laki-laki",
+          address: String(row.Alamat || "").trim(),
+          phone: "-",
+          email: `${String(row.NIM || Date.now()).toLowerCase()}@manj.local`,
+          program: String(row.Prodi || "").trim(),
+          entryYear: Number(row["Tahun Masuk"] || new Date().getFullYear()),
+          academicStatus: "Aktif",
+          photoUrl: "",
+          validationStatus: "Belum Validasi",
+          locked: false,
+          createdAt: new Date().toISOString(),
+          updatedAt: new Date().toISOString(),
+          validatedAt: null,
+          validatedBy: null
+        }))
+        .filter((student) => student.nim && student.fullName);
+    }
+    imported = imported.filter((student) => !db.students.some((item) => item.nim === student.nim));
+    db.students = [...imported, ...db.students];
+    saveLocalDb(db);
+    return { message: `${imported.length} data berhasil diimport.`, imported };
+  }
+
+  if (endpoint.startsWith("/students?")) {
+    return filterAndPaginateLocalStudents(Object.fromEntries(new URLSearchParams(endpoint.split("?")[1] || "")));
+  }
+
+  if (endpoint === "/students" && method === "POST") {
+    const formData = options.body;
+    const now = new Date().toISOString();
+    const basePayload = collectStudentFormPayload(formData);
+    const studentId = `mhs-${Date.now()}-${Math.round(Math.random() * 1e4)}`;
+    const photoFile = formData.get("photo");
+    const photo =
+      photoFile && photoFile.size
+        ? await uploadPhotoToGoogleDrive(photoFile, {
+            studentId,
+            fullName: basePayload.fullName
+          })
+        : "";
+    const student = {
+      id: studentId,
+      ...basePayload,
+      photoUrl: photo,
+      validationStatus: "Belum Validasi",
+      locked: false,
+      sourceSheet: basePayload.sourceSheet || "Manual Entry",
+      sourceRowNumber: "",
+      rawFields: buildManualRawFields(basePayload),
+      createdAt: now,
+      updatedAt: now,
+      validatedAt: null,
+      validatedBy: null
+    };
+    db.students.unshift(student);
+    saveLocalDb(db);
+    return { message: "Data mahasantri berhasil ditambahkan.", data: student };
+  }
+
+  const validateMatch = endpoint.match(/^\/students\/([^/]+)\/validate$/);
+  if (validateMatch && method === "POST") {
+    const student = db.students.find((item) => item.id === validateMatch[1]);
+    if (!student) throw new Error("Data mahasantri tidak ditemukan.");
+    student.validationStatus = "Tervalidasi";
+    student.locked = true;
+    student.updatedAt = new Date().toISOString();
+    student.validatedAt = new Date().toISOString();
+    student.validatedBy = currentUser.fullName;
+    saveLocalDb(db);
+    return { message: "Sheet berhasil divalidasi dan dikunci.", data: student };
+  }
+
+  if (endpoint === "/students/validate-bulk" && method === "POST") {
+    const payload = JSON.parse(options.body || "{}");
+    const mode = payload.mode;
+    const value = String(payload.value || "").trim();
+    if (!["sourceSheet", "entryYear", "filtered"].includes(mode)) {
+      throw new Error("Parameter validasi massal tidak lengkap.");
+    }
+    const filtered =
+      mode === "filtered"
+        ? filterAndPaginateStudents(db.students, {
+            ...(payload.filters || {}),
+            page: 1,
+            limit: db.students.length || 1
+          }).data
+        : db.students.filter((student) =>
+            mode === "sourceSheet"
+              ? String(student.sourceSheet || "") === value
+              : String(student.entryYear || "") === value
+          );
+    const ids = new Set(
+      filtered
+        .filter((student) => student.validationStatus !== "Tervalidasi")
+        .map((student) => student.id)
+    );
+    const matched = db.students.filter((student) => ids.has(student.id));
+    matched.forEach((student) => {
+      student.validationStatus = "Tervalidasi";
+      student.locked = true;
+      student.updatedAt = new Date().toISOString();
+      student.validatedAt = new Date().toISOString();
+      student.validatedBy = currentUser.fullName;
+    });
+    saveLocalDb(db);
+    return {
+      message: `${matched.length} data berhasil divalidasi massal.`,
+      updated: matched.length
+    };
+  }
+
+  const studentMatch = endpoint.match(/^\/students\/([^/?]+)$/);
+  if (studentMatch && method === "PUT") {
+    const student = db.students.find((item) => item.id === studentMatch[1]);
+    if (!student) throw new Error("Data mahasantri tidak ditemukan.");
+    if (student.locked && currentUser.role !== "atasan") {
+      throw new Error("Data terkunci setelah validasi dan tidak bisa diedit staf.");
+    }
+    const formData = options.body;
+    const photoFile = formData.get("photo");
+    const photo =
+      photoFile && photoFile.size
+        ? await uploadPhotoToGoogleDrive(photoFile, {
+            studentId: student.id,
+            fullName: student.fullName || ""
+          })
+        : student.photoUrl;
+    const basePayload = collectStudentFormPayload(formData, {
+      ...student,
+      adminNotes: student.rawFields?.catatan_administrasi?.value || ""
+    });
+    Object.assign(student, {
+      ...basePayload,
+      photoUrl: photo,
+      rawFields: {
+        ...(student.rawFields || {}),
+        ...buildManualRawFields(basePayload)
+      },
+      updatedAt: new Date().toISOString()
+    });
+    saveLocalDb(db);
+    return { message: "Data mahasantri berhasil diperbarui.", data: student };
+  }
+
+  if (studentMatch && method === "DELETE") {
+    const student = db.students.find((item) => item.id === studentMatch[1]);
+    if (!student) throw new Error("Data mahasantri tidak ditemukan.");
+    if (student.locked && currentUser.role !== "atasan") {
+      throw new Error("Data tervalidasi dan terkunci tidak bisa dihapus staf.");
+    }
+    db.students = db.students.filter((item) => item.id !== studentMatch[1]);
+    saveLocalDb(db);
+    return { message: "Data mahasantri berhasil dihapus." };
+  }
+
+  throw new Error("Endpoint lokal tidak tersedia.");
+}
+
+async function callGoogleSheets(action, payload = {}, method = "POST") {
+  if (!GOOGLE_SHEETS_CONFIG.apiBaseUrl) {
+    throw new Error("Google Sheets belum dikonfigurasi.");
+  }
+
+  if (method === "GET") {
+    const params = new URLSearchParams({ action, ...payload });
+    const response = await fetch(`${GOOGLE_SHEETS_CONFIG.apiBaseUrl}?${params.toString()}`);
+    const data = await response.json();
+    if (!data.ok) throw new Error(data.message || "Gagal membaca Google Sheets.");
+    return data;
+  }
+
+  const response = await fetch(GOOGLE_SHEETS_CONFIG.apiBaseUrl, {
+    method: "POST",
+    headers: { "Content-Type": "text/plain;charset=utf-8" },
+    body: JSON.stringify({ action, ...payload })
+  });
+  const data = await response.json();
+  if (!data.ok) throw new Error(data.message || "Gagal menyimpan ke Google Sheets.");
+  return data;
+}
+
+function invalidateGoogleSheetsBootstrapCache() {
+  googleSheetsBootstrapCache.data = null;
+  googleSheetsBootstrapCache.timestamp = 0;
+  googleSheetsBootstrapCache.promise = null;
+  dashboardSummaryCache.data = null;
+  dashboardSummaryCache.timestamp = 0;
+  dashboardSummaryCache.promise = null;
+}
+
+async function getGoogleSheetsBootstrap(force = false) {
+  const isFresh =
+    googleSheetsBootstrapCache.data &&
+    Date.now() - googleSheetsBootstrapCache.timestamp < 15000;
+  if (!force && isFresh) {
+    return googleSheetsBootstrapCache.data;
+  }
+  if (!force && googleSheetsBootstrapCache.promise) {
+    return googleSheetsBootstrapCache.promise;
+  }
+  googleSheetsBootstrapCache.promise = callGoogleSheets("bootstrap", {}, "GET")
+    .then((data) => {
+      googleSheetsBootstrapCache.data = data;
+      googleSheetsBootstrapCache.timestamp = Date.now();
+      googleSheetsBootstrapCache.promise = null;
+      return data;
+    })
+    .catch((error) => {
+      googleSheetsBootstrapCache.promise = null;
+      throw error;
+    });
+  return googleSheetsBootstrapCache.promise;
+}
+
+async function getGoogleSheetsDashboardSummary(force = false) {
+  const isFresh =
+    dashboardSummaryCache.data &&
+    Date.now() - dashboardSummaryCache.timestamp < 20000;
+  if (!force && isFresh) {
+    return dashboardSummaryCache.data;
+  }
+  if (!force && dashboardSummaryCache.promise) {
+    return dashboardSummaryCache.promise;
+  }
+  dashboardSummaryCache.promise = callGoogleSheets("dashboardsummary", {}, "GET")
+    .then((data) => {
+      dashboardSummaryCache.data = data;
+      dashboardSummaryCache.timestamp = Date.now();
+      dashboardSummaryCache.promise = null;
+      return data;
+    })
+    .catch(async () => {
+      const bootstrap = await getGoogleSheetsBootstrap(force);
+      const students = normalizeStudentCollection(Array.isArray(bootstrap.data?.students) ? bootstrap.data.students : []);
+      const logs = Array.isArray(bootstrap.data?.logs) ? bootstrap.data.logs : [];
+      const fallback = { ok: true, data: buildDashboardPayload(students, logs) };
+      dashboardSummaryCache.data = fallback;
+      dashboardSummaryCache.timestamp = Date.now();
+      dashboardSummaryCache.promise = null;
+      return fallback;
+    });
+  return dashboardSummaryCache.promise;
+}
+
+async function getGoogleSheetStudents() {
+  const data = await getGoogleSheetsBootstrap();
+  return Array.isArray(data.data?.students) ? data.data.students : [];
+}
+
+async function getAllStudentsForCurrentMode(force = false) {
+  if (!force && Array.isArray(state.allStudents) && state.allStudents.length) {
+    return normalizeStudentCollection(state.allStudents.slice());
+  }
+  if (runtime.localMode) {
+    const db = getLocalDb();
+    const students = normalizeStudentCollection(Array.isArray(db.students) ? db.students.slice() : []);
+    state.allStudents = students.slice();
+    return students;
+  }
+  if (runtime.sheetsMode) {
+    if (force) {
+      const data = await getGoogleSheetsBootstrap(true);
+      const students = normalizeStudentCollection(Array.isArray(data.data?.students) ? data.data.students : []);
+      state.allStudents = students.slice();
+      return students;
+    }
+    const students = normalizeStudentCollection(await getGoogleSheetStudents());
+    state.allStudents = students.slice();
+    return students;
+  }
+  return null;
+}
+
+async function googleSheetsApiFetch(endpoint, options = {}) {
+  const method = (options.method || "GET").toUpperCase();
+  const currentUser = getLocalSession();
+
+  if (endpoint === "/auth/me") {
+    if (!currentUser) throw new Error("Belum login.");
+    return { user: currentUser };
+  }
+
+  if (endpoint === "/auth/login" && method === "POST") {
+    const credentials = JSON.parse(options.body || "{}");
+    const data = await callGoogleSheets("authlogin", {
+      username: credentials.username,
+      password: credentials.password
+    });
+    const safeUser = data.user;
+    setLocalSession(safeUser);
+    getGoogleSheetsDashboardSummary(true).catch(() => null);
+    return { message: "Login berhasil.", user: safeUser };
+  }
+
+  if (endpoint === "/auth/register" && method === "POST") {
+    const payload = JSON.parse(options.body || "{}");
+    const data = await callGoogleSheets("authregister", payload);
+    return data;
+  }
+
+  if (endpoint === "/auth/logout" && method === "POST") {
+    clearLocalSession();
+    return { message: "Logout berhasil." };
+  }
+
+  if (!currentUser) throw new Error("Sesi login tidak tersedia atau sudah berakhir.");
+
+  if (endpoint === "/dashboard/summary") {
+    const data = await getGoogleSheetsDashboardSummary();
+    return data.data || buildDashboardPayload([], []);
+  }
+
+  if (endpoint.startsWith("/students/export/")) {
+    const students = await getGoogleSheetStudents();
+    const type = endpoint.includes("/excel") ? "excel" : "pdf";
+    const params = Object.fromEntries(new URLSearchParams(endpoint.split("?")[1] || ""));
+    const result = filterAndPaginateStudents(students, { ...params, page: 1, limit: students.length || 1 });
+    if (type === "excel") {
+      const csv = [
+        ["NIM", "Nama Lengkap", "Program Studi", "Tahun Masuk", "Status Akademik", "Sheet Sumber"],
+        ...result.data.map((student) => [
+          student.nim,
+          student.fullName,
+          student.program,
+          student.entryYear,
+          student.academicStatus,
+          normalizeSourceSheetLabel(student.sourceSheet || "Manual Entry")
+        ])
+      ]
+        .map((row) => row.map((value) => `"${String(value).replace(/"/g, '""')}"`).join(","))
+        .join("\n");
+      return new Response(new Blob([csv], { type: "text/csv" }));
+    }
+    const printable = `
+      <html><head><title>Laporan Mahasantri</title></head>
+      <body style="font-family: Arial, sans-serif; padding: 24px;">
+      <h2>Laporan Data Mahasantri Ma'had Aly Nurul Jadid</h2>
+      <table border="1" cellspacing="0" cellpadding="8" style="border-collapse: collapse; width: 100%;">
+      <tr><th>NIM</th><th>Nama</th><th>Prodi</th><th>Status</th><th>Sheet</th></tr>
+      ${result.data
+        .map(
+          (student) =>
+            `<tr><td>${student.nim}</td><td>${student.fullName}</td><td>${student.program}</td><td>${student.academicStatus}</td><td>${normalizeSourceSheetLabel(student.sourceSheet || "Manual Entry")}</td></tr>`
+        )
+        .join("")}
+      </table></body></html>`;
+    return new Response(new Blob([printable], { type: "text/html" }));
+  }
+
+  if (endpoint.startsWith("/students/import") && method === "POST") {
+    const formData = options.body;
+    const file = formData.get("file");
+    if (!file) throw new Error("File Excel wajib diunggah.");
+    let imported = [];
+    if (/\.(xlsx|xls)$/i.test(file.name) && window.XLSX) {
+      const buffer = await file.arrayBuffer();
+      const workbook = XLSX.read(buffer, { type: "array" });
+      imported = parseMahasantriWorkbook(workbook);
+    } else {
+      const text = await file.text();
+      const lines = text.split(/\r?\n/).filter(Boolean);
+      const headers = lines.shift().split(",").map((item) => item.trim());
+      imported = lines
+        .map((line) => line.split(","))
+        .map((cols) => Object.fromEntries(headers.map((header, index) => [header, cols[index] || ""])))
+        .filter((row) => row.NIM || row.Nama)
+        .map((row) => ({
+          id: `mhs-${Date.now()}-${Math.round(Math.random() * 1e4)}`,
+          nim: String(row.NIM || "").trim(),
+          fullName: String(row.Nama || "").trim(),
+          birthPlace: String(row.TTL || "").split(",")[0]?.trim() || "-",
+          birthDate: new Date().toISOString().slice(0, 10),
+          gender: "Laki-laki",
+          address: String(row.Alamat || "").trim(),
+          phone: "-",
+          email: `${String(row.NIM || Date.now()).toLowerCase()}@manj.local`,
+          program: String(row.Prodi || "").trim(),
+          entryYear: Number(row["Tahun Masuk"] || new Date().getFullYear()),
+          academicStatus: "Aktif",
+          photoUrl: "",
+          validationStatus: "Belum Validasi",
+          locked: false,
+          createdAt: new Date().toISOString(),
+          updatedAt: new Date().toISOString(),
+          validatedAt: null,
+          validatedBy: null
+        }))
+        .filter((student) => student.nim && student.fullName);
+    }
+    const existing = await getGoogleSheetStudents();
+    imported = imported.filter((student) => !existing.some((item) => item.nim === student.nim));
+    if (imported.length) {
+      await callGoogleSheets("bulkupsert", {
+        type: "students",
+        records: imported,
+        actor: buildActorPayload("import")
+      });
+      invalidateGoogleSheetsBootstrapCache();
+    }
+    return { message: `${imported.length} data berhasil diimport.`, imported };
+  }
+
+  if (endpoint.startsWith("/students?")) {
+    const students = await getGoogleSheetStudents();
+    return filterAndPaginateStudents(students, Object.fromEntries(new URLSearchParams(endpoint.split("?")[1] || "")));
+  }
+
+  if (endpoint === "/students" && method === "POST") {
+    const formData = options.body;
+    const now = new Date().toISOString();
+    const photo = await fileToDataUrl(formData.get("photo"));
+    const basePayload = collectStudentFormPayload(formData);
+    const student = {
+      id: `mhs-${Date.now()}-${Math.round(Math.random() * 1e4)}`,
+      ...basePayload,
+      photoUrl: photo,
+      validationStatus: "Belum Validasi",
+      locked: false,
+      sourceSheet: basePayload.sourceSheet || "Manual Entry",
+      sourceRowNumber: "",
+      rawFields: buildManualRawFields(basePayload),
+      createdAt: now,
+      updatedAt: now,
+      validatedAt: null,
+      validatedBy: null
+    };
+    await callGoogleSheets("upsert", {
+      type: "students",
+      record: student,
+      actor: buildActorPayload("create")
+    });
+    invalidateGoogleSheetsBootstrapCache();
+    return { message: "Data mahasantri berhasil ditambahkan.", data: student };
+  }
+
+  const validateMatch = endpoint.match(/^\/students\/([^/]+)\/validate$/);
+  if (validateMatch && method === "POST") {
+    const students = await getGoogleSheetStudents();
+    const student = students.find((item) => item.id === validateMatch[1]);
+    if (!student) throw new Error("Data mahasantri tidak ditemukan.");
+    const updated = {
+      ...student,
+      validationStatus: "Tervalidasi",
+      locked: true,
+      updatedAt: new Date().toISOString(),
+      validatedAt: new Date().toISOString(),
+      validatedBy: currentUser.fullName
+    };
+    await callGoogleSheets("upsert", {
+      type: "students",
+      record: updated,
+      actor: buildActorPayload("validate")
+    });
+    invalidateGoogleSheetsBootstrapCache();
+    return { message: "Sheet berhasil divalidasi dan dikunci.", data: updated };
+  }
+
+  if (endpoint === "/students/validate-bulk" && method === "POST") {
+    const payload = JSON.parse(options.body || "{}");
+    const mode = payload.mode;
+    const value = String(payload.value || "").trim();
+    if (!["sourceSheet", "entryYear", "filtered"].includes(mode)) {
+      throw new Error("Parameter validasi massal tidak lengkap.");
+    }
+    const students = await getGoogleSheetStudents();
+    const filtered =
+      mode === "filtered"
+        ? filterAndPaginateStudents(students, {
+            ...(payload.filters || {}),
+            page: 1,
+            limit: students.length || 1
+          }).data
+        : students.filter((student) =>
+            mode === "sourceSheet"
+              ? String(student.sourceSheet || "") === value
+              : String(student.entryYear || "") === value
+          );
+    const matched = filtered
+      .filter((student) => student.validationStatus !== "Tervalidasi")
+      .map((student) => ({
+        ...student,
+        validationStatus: "Tervalidasi",
+        locked: true,
+        updatedAt: new Date().toISOString(),
+        validatedAt: new Date().toISOString(),
+        validatedBy: currentUser.fullName
+      }));
+    if (matched.length) {
+      await callGoogleSheets("bulkupsert", {
+        type: "students",
+        records: matched,
+        actor: buildActorPayload("validate")
+      });
+      invalidateGoogleSheetsBootstrapCache();
+    }
+    return {
+      message: `${matched.length} data berhasil divalidasi massal.`,
+      updated: matched.length
+    };
+  }
+
+  const studentMatch = endpoint.match(/^\/students\/([^/?]+)$/);
+  if (studentMatch && method === "PUT") {
+    const students = await getGoogleSheetStudents();
+    const student = students.find((item) => item.id === studentMatch[1]);
+    if (!student) throw new Error("Data mahasantri tidak ditemukan.");
+    if (student.locked && currentUser.role !== "atasan") {
+      throw new Error("Data terkunci setelah validasi dan tidak bisa diedit staf.");
+    }
+    const formData = options.body;
+    const photoFile = formData.get("photo");
+    const photo = photoFile && photoFile.size ? await fileToDataUrl(photoFile) : student.photoUrl;
+    const basePayload = collectStudentFormPayload(formData, {
+      ...student,
+      adminNotes: student.rawFields?.catatan_administrasi?.value || ""
+    });
+    const updated = {
+      ...student,
+      ...basePayload,
+      photoUrl: photo,
+      rawFields: {
+        ...(student.rawFields || {}),
+        ...buildManualRawFields(basePayload)
+      },
+      updatedAt: new Date().toISOString()
+    };
+    await callGoogleSheets("upsert", {
+      type: "students",
+      record: updated,
+      actor: buildActorPayload("update")
+    });
+    invalidateGoogleSheetsBootstrapCache();
+    return { message: "Data mahasantri berhasil diperbarui.", data: updated };
+  }
+
+  if (studentMatch && method === "DELETE") {
+    const students = await getGoogleSheetStudents();
+    const student = students.find((item) => item.id === studentMatch[1]);
+    if (!student) throw new Error("Data mahasantri tidak ditemukan.");
+    if (student.locked && currentUser.role !== "atasan") {
+      throw new Error("Data tervalidasi dan terkunci tidak bisa dihapus staf.");
+    }
+    await callGoogleSheets("delete", {
+      type: "students",
+      id: studentMatch[1],
+      sourceSheet: student.sourceSheet || "",
+      studentName: student.fullName || "",
+      actor: buildActorPayload("delete")
+    });
+    invalidateGoogleSheetsBootstrapCache();
+    return { message: "Data mahasantri berhasil dihapus." };
+  }
+
+  throw new Error("Endpoint Google Sheets tidak tersedia.");
+}
+
+async function apiFetch(endpoint, options = {}) {
+  if (runtime.localMode) {
+    return localApiFetch(endpoint, options);
+  }
+  if (runtime.sheetsMode) {
+    return googleSheetsApiFetch(endpoint, options);
+  }
+  const response = await fetch(`${API_BASE_URL}${endpoint}`, {
+    credentials: "include",
+    ...options
+  });
+
+  if (response.headers.get("content-type")?.includes("application/pdf") ||
+      response.headers.get("content-type")?.includes("spreadsheetml")) {
+    return response;
+  }
+
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok) {
+    throw new Error(data.message || "Terjadi kesalahan.");
+  }
+  return data;
+}
+
+function showToast(message, type = "success") {
+  const toast = document.querySelector("#toast");
+  if (!toast) return;
+  toast.textContent = message;
+  toast.className = `toast ${type}`;
+  toast.style.animation = "none";
+  toast.classList.remove("hidden");
+  void toast.offsetWidth;
+  toast.style.animation = "";
+  clearTimeout(showToast.timer);
+  showToast.timer = setTimeout(() => toast.classList.add("hidden"), 3200);
+}
+
+function animateElements(selector, className = "reveal-card") {
+  document.querySelectorAll(selector).forEach((element, index) => {
+    element.style.setProperty("--reveal-index", index);
+    element.classList.remove(className);
+    void element.offsetWidth;
+    element.classList.add(className);
+  });
+}
+
+function animateView(viewSelector) {
+  const section = document.querySelector(viewSelector);
+  if (!section) return;
+  section.classList.remove("view-transition");
+  void section.offsetWidth;
+  section.classList.add("view-transition");
+}
+
+function updateStickyLayoutOffset() {
+  const header = document.querySelector("#app header");
+  const shell = document.querySelector("#app .top-shell");
+  const root = document.documentElement;
+  if (!header || !root) return;
+  const headerRect = header.getBoundingClientRect();
+  const shellRect = shell ? shell.getBoundingClientRect() : headerRect;
+  const visibleBottom = Math.max(headerRect.bottom, shellRect.bottom);
+  const offset = Math.ceil(visibleBottom - headerRect.top + 14);
+  root.style.setProperty("--app-header-offset", `${offset}px`);
+}
+
+function renderLogin() {
+  document.body.classList.remove("students-view-active");
+  app.innerHTML = document.querySelector("#login-template").innerHTML;
+  const form = document.querySelector("#login-form");
+  const registerForm = document.querySelector("#register-form");
+  const messageEl = document.querySelector("#login-message");
+  const submitButton = form.querySelector('button[type="submit"]');
+  const registerButton = registerForm.querySelector('button[type="submit"]');
+  const showLoginButton = document.querySelector("#show-login-button");
+  const showRegisterButton = document.querySelector("#show-register-button");
+
+  function switchAuthMode(mode) {
+    const isLogin = mode === "login";
+    form.classList.toggle("hidden", !isLogin);
+    registerForm.classList.toggle("hidden", isLogin);
+    showLoginButton.classList.toggle("active", isLogin);
+    showRegisterButton.classList.toggle("active", !isLogin);
+    messageEl.classList.add("hidden");
+  }
+
+  showLoginButton?.addEventListener("click", () => switchAuthMode("login"));
+  showRegisterButton?.addEventListener("click", () => switchAuthMode("register"));
+
+  form.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    const formData = new FormData(form);
+    if (submitButton) {
+      submitButton.disabled = true;
+      submitButton.textContent = "Menghubungkan...";
+    }
+    messageEl.className = "mt-4 rounded-2xl bg-brand-sky px-4 py-3 text-sm text-brand-navy";
+    messageEl.textContent = "Sedang menghubungkan ke sistem data...";
+    messageEl.classList.remove("hidden");
+    try {
+      const data = await apiFetch("/auth/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(Object.fromEntries(formData.entries()))
+      });
+      state.user = data.user;
+      renderDashboardShell();
+      showToast("Login berhasil.");
+      requestAnimationFrame(() => {
+        loadDashboard()
+          .then(() => {
+            showToast("Dashboard siap digunakan.");
+          })
+          .catch((error) => {
+            showToast(error.message || "Gagal memuat dashboard.", "error");
+          });
+      });
+    } catch (error) {
+      messageEl.className = "mt-4 rounded-2xl bg-rose-50 px-4 py-3 text-sm text-rose-700";
+      messageEl.textContent = error.message;
+      messageEl.classList.remove("hidden");
+    } finally {
+      if (submitButton) {
+        submitButton.disabled = false;
+        submitButton.textContent = "Masuk ke Dashboard";
+      }
+    }
+  });
+
+  registerForm.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    const formData = new FormData(registerForm);
+    const payload = Object.fromEntries(formData.entries());
+    if (payload.password !== payload.confirmPassword) {
+      messageEl.className = "mt-4 rounded-2xl bg-rose-50 px-4 py-3 text-sm text-rose-700";
+      messageEl.textContent = "Konfirmasi password tidak sama.";
+      messageEl.classList.remove("hidden");
+      return;
+    }
+    if (registerButton) {
+      registerButton.disabled = true;
+      registerButton.textContent = "Mendaftarkan...";
+    }
+    messageEl.className = "mt-4 rounded-2xl bg-brand-sky px-4 py-3 text-sm text-brand-navy";
+    messageEl.textContent = "Sedang membuat akun...";
+    messageEl.classList.remove("hidden");
+    try {
+      const data = await apiFetch("/auth/register", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload)
+      });
+      messageEl.className = "mt-4 rounded-2xl bg-brand-mint px-4 py-3 text-sm text-brand-green";
+      messageEl.textContent = data.message || "Akun berhasil dibuat. Silakan login.";
+      messageEl.classList.remove("hidden");
+      registerForm.reset();
+      form.elements.username.value = payload.username || "";
+      switchAuthMode("login");
+    } catch (error) {
+      messageEl.className = "mt-4 rounded-2xl bg-rose-50 px-4 py-3 text-sm text-rose-700";
+      messageEl.textContent = error.message;
+      messageEl.classList.remove("hidden");
+    } finally {
+      if (registerButton) {
+        registerButton.disabled = false;
+        registerButton.textContent = "Daftar Sekarang";
+      }
+    }
+  });
+}
+
+function renderDashboardShell() {
+  document.body.classList.remove("students-view-active");
+  app.innerHTML = document.querySelector("#dashboard-template").innerHTML;
+  updateStickyLayoutOffset();
+  document.querySelector("#user-name").textContent = state.user.fullName;
+  document.querySelector("#user-role").textContent =
+    state.user.role === "atasan" ? "Koordinator Administrasi" : "Staf Administrasi";
+
+  document.querySelectorAll("[data-view]").forEach((button) => {
+    button.addEventListener("click", () => switchView(button.dataset.view));
+  });
+
+  document.querySelector("#logout-button").addEventListener("click", handleLogout);
+  document.querySelector("#add-button").addEventListener("click", () => openStudentModal());
+  document.querySelector("#close-modal").addEventListener("click", closeStudentModal);
+  document.querySelector("#cancel-modal").addEventListener("click", closeStudentModal);
+  document.querySelector("#student-form").addEventListener("submit", handleStudentSubmit);
+  document.querySelector("#import-button").addEventListener("click", openImportModal);
+  document.querySelector("#close-import-modal").addEventListener("click", closeImportModal);
+  document.querySelector("#cancel-import").addEventListener("click", closeImportModal);
+  document.querySelector("#close-detail-modal")?.addEventListener("click", closeStudentDetail);
+  document.querySelector("#import-form").addEventListener("submit", handleImportSubmit);
+  document.querySelector("#search-input").addEventListener("input", debounce(handleFilterChange, 180));
+  document.querySelector("#source-filter")?.addEventListener("change", handleFilterChange);
+  document.querySelector("#year-filter")?.addEventListener("change", handleFilterChange);
+  document.querySelector("#status-filter").addEventListener("change", handleFilterChange);
+  document.querySelector("#actions-menu-button")?.addEventListener("click", toggleActionsMenu);
+  document.querySelector("#actions-menu-panel")?.addEventListener("click", handleActionsMenuClick);
+  document.querySelector("#clear-filters-button")?.addEventListener("click", resetStudentFilters);
+  document.querySelector("#validate-general-button")?.addEventListener("click", handleSheetSync);
+  document.querySelector("#export-excel-button")?.addEventListener("click", () => handleExport("excel"));
+  document.addEventListener("click", handleDocumentActionsMenuClick);
+  syncValidationButtonVisibility();
+
+  document.querySelectorAll(".sortable").forEach((header) => {
+    header.addEventListener("click", () => {
+      const field = header.dataset.sort;
+      state.filters.sortDir =
+        state.filters.sortBy === field && state.filters.sortDir === "asc" ? "desc" : "asc";
+      state.filters.sortBy = field;
+      state.pagination.page = 1;
+      loadStudents();
+    });
+  });
+
+  if (state.user.role !== "staf") {
+    document.querySelector("#add-button").textContent = "Tambah / Koreksi Data";
+  }
+
+  window.removeEventListener("resize", updateStickyLayoutOffset);
+  window.addEventListener("resize", updateStickyLayoutOffset);
+}
+
+function toggleActionsMenu(event) {
+  event?.stopPropagation();
+  const panel = document.querySelector("#actions-menu-panel");
+  if (!panel) return;
+  panel.classList.toggle("hidden");
+}
+
+function closeActionsMenu() {
+  document.querySelector("#actions-menu-panel")?.classList.add("hidden");
+}
+
+function handleActionsMenuClick(event) {
+  event.stopPropagation();
+  const trigger = event.target.closest("[data-menu-action]");
+  if (!trigger) return;
+  closeActionsMenu();
+}
+
+function handleDocumentActionsMenuClick(event) {
+  const menu = document.querySelector("#actions-menu");
+  if (!menu) return;
+  if (!menu.contains(event.target)) {
+    closeActionsMenu();
+  }
+}
+
+function setValidationButtonState(isLoading, label = "Validasi Sheets") {
+  const button = document.querySelector("#validate-general-button");
+  if (!button) return;
+
+  button.disabled = isLoading;
+  button.classList.toggle("opacity-60", isLoading);
+  button.classList.toggle("cursor-not-allowed", isLoading);
+  button.innerHTML = `
+    <svg class="sync-btn-icon ${isLoading ? "spin" : ""}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M21 12a9 9 0 1 1-2.64-6.36"></path>
+      <path d="M21 3v6h-6"></path>
+    </svg>
+    <span class="desktop-only">${label}</span>
+  `;
+}
+
+function syncValidationButtonVisibility() {
+  const button = document.querySelector("#validate-general-button");
+  if (!button) return;
+  button.classList.toggle("hidden", state.currentView !== "students");
+}
+
+function setStudentsLoadingState(isLoading, message = "Memuat data mahasantri...") {
+  const loader = document.querySelector("#table-loader");
+  const meta = document.querySelector("#table-meta");
+  const clearButton = document.querySelector("#clear-filters-button");
+  const filterInputs = [
+    "#search-input",
+    "#source-filter",
+    "#year-filter",
+    "#status-filter",
+  ];
+
+  if (loader) {
+    loader.textContent = isLoading ? message : loader.textContent;
+    loader.classList.remove("hidden");
+  }
+
+  if (meta && isLoading && !state.visibleStudents.length) {
+    meta.textContent = "Menyiapkan data mahasantri...";
+  }
+
+  filterInputs.forEach((selector) => {
+    const element = document.querySelector(selector);
+    if (!element) return;
+    element.disabled = isLoading;
+  });
+
+  if (clearButton) {
+    clearButton.disabled = isLoading;
+  }
+}
+
+function switchView(viewName) {
+  state.currentView = viewName;
+  document.body.classList.toggle("students-view-active", viewName === "students");
+  updateStickyLayoutOffset();
+  document.querySelectorAll("[data-view]").forEach((button) => {
+    button.classList.toggle("active", button.dataset.view === viewName);
+  });
+  document.querySelector("#dashboard-view").classList.toggle("hidden", viewName !== "dashboard");
+  document.querySelector("#students-view").classList.toggle("hidden", viewName !== "students");
+  syncValidationButtonVisibility();
+  animateView(viewName === "dashboard" ? "#dashboard-view" : "#students-view");
+  if (viewName === "students" && !state.studentsLoaded && !state.studentsLoading) {
+    state.studentsLoading = true;
+    showToast("Memuat data mahasantri...");
+    loadStudents()
+      .then(() => {
+        state.studentsLoaded = true;
+      })
+      .catch((error) => {
+        showToast(error.message || "Gagal memuat data mahasantri.", "error");
+      })
+      .finally(() => {
+        state.studentsLoading = false;
+      });
+  }
+}
+
+async function handleLogout() {
+  await apiFetch("/auth/logout", { method: "POST" });
+  state.user = null;
+  document.body.classList.remove("students-view-active");
+  renderLogin();
+}
+
+async function loadDashboard() {
+  const data = await apiFetch("/dashboard/summary");
+  renderStatCards(data.stats);
+  renderPendingList(data.pendingValidation);
+  renderPendingSheetSummary(data.pendingBySourceSheet || []);
+  renderActivities(data.activities);
+  requestAnimationFrame(() => renderCharts(data.yearlyChart, data.programChart));
+}
+
+function renderStatCards(stats) {
+  const cards = [
+    { title: "Total Mahasantri", value: stats.total, tone: "linear-gradient(135deg, #0d5cab, #2563eb)", icon: "🎓", note: "Data induk terpusat" },
+    { title: "Mahasantri Aktif", value: stats.aktif, tone: "linear-gradient(135deg, #12805c, #10b981)", icon: "🟢", note: "Status akademik aktif" },
+    { title: "Mahasantri Lulus", value: stats.lulus, tone: "linear-gradient(135deg, #0284c7, #38bdf8)", icon: "📘", note: "Riwayat kelulusan" },
+    { title: "Mahasantri Cuti", value: stats.cuti, tone: "linear-gradient(135deg, #f59e0b, #f97316)", icon: "⏸️", note: "Dalam masa cuti" }
+  ];
+
+  document.querySelector("#stat-cards").innerHTML = cards
+    .map(
+      (card) => `
+        <article class="reveal-card stat-card">
+          <div class="stat-card-top">
+            <div>
+              <p class="stat-card-title">${card.title}</p>
+              <p class="stat-card-value">${card.value}</p>
+            </div>
+            <div class="stat-card-badge" style="background:${card.tone}">${card.icon}</div>
+          </div>
+          <div class="stat-card-meta">${card.note}</div>
+        </article>`
+    )
+    .join("");
+  animateElements("#stat-cards .reveal-card", "reveal-card");
+}
+
+function renderPendingList(items) {
+  const total = items.reduce((sum, item) => sum + Number(item.count || 0), 0);
+  document.querySelector("#pending-count").textContent = `${total} data`;
+  document.querySelector("#pending-list").innerHTML = items.length
+    ? items
+        .slice(0, 5)
+        .map(
+          (item) => `
+            <div class="rounded-2xl border border-rose-100 bg-rose-50 px-4 py-3">
+              <div class="flex items-center justify-between gap-3">
+                <div>
+                  <p class="font-semibold text-slate-800">${item.name}</p>
+                  <p class="text-sm text-slate-500">${item.count} data mahasantri</p>
+                </div>
+                <span class="status-pill validated">${item.count} data</span>
+              </div>
+            </div>`
+        )
+        .join("")
+    : `<div class="rounded-2xl bg-brand-mint px-4 py-4 text-sm text-brand-green">Belum ada data mahasantri yang ditampilkan.</div>`;
+}
+
+function renderPendingSheetSummary(items) {
+  const container = document.querySelector("#pending-sheet-summary");
+  if (!container) return;
+  container.innerHTML = items.length
+    ? items
+        .map(
+          (item) => `
+            <div class="reveal-card rounded-2xl border border-slate-100 bg-white px-4 py-3">
+              <div class="flex items-center justify-between gap-3">
+                <p class="text-sm font-semibold text-slate-700">${item.name}</p>
+                <span class="status-pill pending">${item.count} belum validasi</span>
+              </div>
+            </div>`
+        )
+        .join("")
+    : `<div class="rounded-2xl bg-slate-50 px-4 py-4 text-sm text-slate-500">Tidak ada data tertunda per sheet.</div>`;
+  animateElements("#pending-sheet-summary .reveal-card", "reveal-card");
+}
+
+function renderActivities(items) {
+  document.querySelector("#activity-list").innerHTML = items.length
+    ? items
+        .map(
+          (item) => `
+            <div class="reveal-card rounded-2xl border border-slate-100 bg-slate-50 px-4 py-3">
+              <p class="font-semibold text-slate-800">${item.title}</p>
+              <p class="mt-1 text-sm text-slate-500">${item.description}</p>
+              <p class="mt-2 text-xs font-semibold uppercase tracking-[0.16em] text-slate-400">${formatDateTime(item.time)}</p>
+            </div>`
+        )
+        .join("")
+    : `<div class="rounded-2xl bg-slate-50 px-4 py-4 text-sm text-slate-500">Belum ada aktivitas.</div>`;
+  animateElements("#activity-list .reveal-card", "reveal-card");
+}
+
+function renderCharts(yearlyData, programData) {
+  if (state.charts.year) state.charts.year.destroy();
+  if (state.charts.program) state.charts.program.destroy();
+
+  const yearCtx = document.querySelector("#year-chart");
+  const programCtx = document.querySelector("#program-chart");
+
+  state.charts.year = new Chart(yearCtx, {
+    type: "bar",
+    data: {
+      labels: yearlyData.map((item) => item.year),
+      datasets: [
+        {
+          label: "Mahasantri",
+          data: yearlyData.map((item) => item.value),
+          backgroundColor: ["#34d399", "#10b981", "#22c55e", "#059669", "#047857"],
+          borderRadius: 16,
+          borderSkipped: false,
+          hoverBackgroundColor: ["#6ee7b7", "#34d399", "#4ade80", "#10b981", "#059669"],
+          maxBarThickness: 46
+        }
+      ]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      animation: {
+        duration: 700,
+        easing: "easeOutQuart"
+      },
+      plugins: {
+        legend: { display: false },
+        tooltip: {
+          backgroundColor: "rgba(15, 23, 42, 0.9)",
+          titleColor: "#f8fafc",
+          bodyColor: "#dcfce7",
+          displayColors: false,
+          padding: 12
+        }
+      },
+      scales: {
+        x: {
+          grid: { display: false, drawBorder: false },
+          ticks: { color: "#4b5563", font: { weight: "600" } }
+        },
+        y: {
+          beginAtZero: true,
+          ticks: { precision: 0, color: "#6b7280" },
+          grid: { color: "rgba(16, 185, 129, 0.12)", drawBorder: false }
+        }
+      }
+    }
+  });
+
+  state.charts.program = new Chart(programCtx, {
+    type: "doughnut",
+    data: {
+      labels: programData.map((item) => item.program),
+      datasets: [
+        {
+          data: programData.map((item) => item.value),
+          backgroundColor: ["#10b981", "#34d399", "#6ee7b7", "#059669", "#047857", "#a7f3d0"],
+          borderColor: "#ffffff",
+          borderWidth: 4,
+          hoverOffset: 12,
+          spacing: 3
+        }
+      ]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      cutout: "68%",
+      animation: {
+        duration: 780,
+        easing: "easeOutQuart"
+      },
+      plugins: {
+        legend: {
+          position: "bottom",
+          labels: {
+            usePointStyle: true,
+            pointStyle: "circle",
+            padding: 16,
+            color: "#374151",
+            font: {
+              size: 12,
+              weight: "600"
+            }
+          }
+        },
+        tooltip: {
+          backgroundColor: "rgba(15, 23, 42, 0.9)",
+          titleColor: "#f8fafc",
+          bodyColor: "#dcfce7",
+          padding: 12
+        }
+      }
+    }
+  });
+}
+
+async function loadStudents() {
+  const requestId = ++state.studentRequestId;
+  state.studentsLoading = true;
+  setStudentsLoadingState(true, state.isLoadingMore ? "Memuat data berikutnya..." : "Memuat data mahasantri...");
+
+  try {
+    const cachedStudents = await getAllStudentsForCurrentMode();
+    const data = cachedStudents
+      ? filterAndPaginateStudents(cachedStudents, {
+          page: 1,
+          limit: cachedStudents.length || 1,
+          ...Object.fromEntries(Object.entries(state.filters).filter(([, value]) => value))
+        })
+      : await apiFetch(`/students?${new URLSearchParams({
+          page: 1,
+          limit: 1000,
+          ...Object.fromEntries(Object.entries(state.filters).filter(([, value]) => value))
+        }).toString()}`);
+
+    if (requestId !== state.studentRequestId) return;
+
+    state.allStudents = cachedStudents || state.allStudents;
+    state.students = data.data;
+    state.visibleStudents = data.data.slice();
+    state.pagination = data.pagination;
+    state.sourceSheetOptions = data.filterOptions?.sourceSheets || [];
+    state.yearOptions = data.filterOptions?.entryYears || [];
+    state.studentsLoaded = true;
+    renderStudentsTable();
+    updateSourceFilterOptions();
+    updateYearFilterOptions();
+    renderActiveFilterSummary();
+    updateStudentTableMeta();
+  } finally {
+    if (requestId === state.studentRequestId) {
+      state.studentsLoading = false;
+      setStudentsLoadingState(false);
+      updateStudentTableMeta();
+    }
+  }
+}
+
+function renderStudentsTable() {
+  const body = document.querySelector("#student-table-body");
+  body.innerHTML = state.visibleStudents.length
+    ? state.visibleStudents
+        .map(
+          (student, index) => `
+            <tr class="reveal-row hover:bg-slate-50" style="--reveal-index:${index}">
+              <td class="table-td student-name-cell">
+                <div class="student-name-block">
+                  <img src="${student.photoUrl || "https://placehold.co/80x80/e2e8f0/334155?text=Foto"}" alt="${student.fullName}" class="student-photo" />
+                  <div class="student-meta">
+                    <p class="name text-slate-900">${student.fullName}</p>
+                    <p class="subline mt-1 text-[0.8rem] text-slate-500">${student.phone || "-"}</p>
+                    <p class="student-tag">${normalizeSourceSheetLabel(student.sourceSheet || "Manual Entry")}</p>
+                  </div>
+                </div>
+              </td>
+              <td class="table-td text-[0.84rem] font-semibold text-slate-700">${student.nim}</td>
+              <td class="table-td">
+                <div class="truncate font-semibold text-slate-700">${student.program}</div>
+                <div class="mt-1 text-[0.73rem] text-slate-500">Baris sumber: ${student.sourceRowNumber || "-"}</div>
+              </td>
+              <td class="table-td text-[0.84rem] text-slate-700">${student.entryYear}</td>
+              <td class="table-td text-[0.84rem] text-slate-700">${student.academicStatus}</td>
+              <td class="table-td">
+                <div class="table-actions">
+                  <button class="secondary-btn !px-4 !py-2 action-detail" data-id="${student.id}">Detail</button>
+                  <button class="secondary-btn !px-4 !py-2 action-edit ${student.locked && state.user?.role === "staf" ? "opacity-50 cursor-not-allowed" : ""}" data-id="${student.id}" ${student.locked && state.user?.role === "staf" ? "disabled" : ""}>Edit</button>
+                  <button class="secondary-btn !px-4 !py-2 action-delete ${student.locked && state.user?.role === "staf" ? "opacity-50 cursor-not-allowed" : ""}" data-id="${student.id}" ${student.locked && state.user?.role === "staf" ? "disabled" : ""}>Hapus</button>
+                </div>
+              </td>
+            </tr>`
+        )
+        .join("")
+    : `<tr><td colspan="6" class="px-5 py-10 text-center text-sm text-slate-500">Belum ada data mahasantri yang sesuai filter.</td></tr>`;
+  animateElements("#student-table-body .reveal-row", "reveal-row");
+
+  body.querySelectorAll(".action-edit").forEach((button) => {
+    button.addEventListener("click", () => {
+      const student = state.visibleStudents.find((item) => item.id === button.dataset.id);
+      if (student) openStudentModal(student);
+    });
+  });
+  body.querySelectorAll(".action-detail").forEach((button) => {
+    button.addEventListener("click", () => {
+      const student = state.visibleStudents.find((item) => item.id === button.dataset.id);
+      if (student) openStudentDetail(student);
+    });
+  });
+  body.querySelectorAll(".action-delete").forEach((button) => {
+    button.addEventListener("click", () => handleDeleteStudent(button.dataset.id));
+  });
+}
+
+function renderActiveFilterSummary() {
+  const summary = document.querySelector("#active-filter-summary");
+  if (!summary) return;
+
+  const entries = [
+    ["Pencarian", state.filters.search],
+    ["Sheet", state.filters.sourceSheet],
+    ["Angkatan", state.filters.entryYear],
+    ["Status", state.filters.academicStatus],
+  ].filter(([, value]) => value);
+
+  summary.innerHTML = entries.length
+    ? entries
+        .map(
+          ([label, value]) =>
+            `<span class="inline-flex items-center gap-2 rounded-full bg-slate-100 px-3 py-1.5 text-xs font-semibold text-slate-600">${label}: <span class="text-slate-800">${value}</span></span>`
+        )
+        .join("")
+    : `<span class="text-xs font-medium text-slate-400">Belum ada filter aktif.</span>`;
+}
+
+function updateSourceFilterOptions() {
+  const select = document.querySelector("#source-filter");
+  if (!select) return;
+  const sourceSheets = sortSourceSheets(state.sourceSheetOptions || []);
+  select.innerHTML = `<option value="">Semua Sheet Sumber</option>${sourceSheets
+    .map((sheet) => `<option value="${sheet}">${sheet}</option>`)
+    .join("")}`;
+  select.value = state.filters.sourceSheet;
+}
+
+function updateYearFilterOptions() {
+  const select = document.querySelector("#year-filter");
+  if (!select) return;
+  const years = state.yearOptions || [];
+  select.innerHTML = `<option value="">Semua Angkatan</option>${years
+    .map((year) => `<option value="${year}">${year}</option>`)
+    .join("")}`;
+  select.value = state.filters.entryYear;
+}
+
+function updateStudentTableMeta() {
+  const meta = document.querySelector("#table-meta");
+  const loader = document.querySelector("#table-loader");
+  if (meta) {
+    meta.textContent = state.studentsLoading && !state.visibleStudents.length
+      ? "Menyiapkan data mahasantri..."
+      : `Menampilkan ${state.visibleStudents.length} dari ${state.pagination.total} data`;
+  }
+  if (loader) {
+    if (state.studentsLoading && !state.isLoadingMore) {
+      loader.textContent = "Menerapkan filter dan menyusun data...";
+      loader.classList.remove("hidden");
+    } else {
+      loader.textContent = state.visibleStudents.length ? "Semua data sudah ditampilkan" : "";
+      loader.classList.toggle("hidden", !state.visibleStudents.length);
+    }
+  }
+}
+
+function normalizeDateInputValue(value) {
+  if (!value) return "";
+  const normalized = String(value).trim();
+  if (/^\d{4}-\d{2}-\d{2}$/.test(normalized)) return normalized;
+  const isoMatch = normalized.match(/^(\d{4}-\d{2}-\d{2})/);
+  if (isoMatch) return isoMatch[1];
+  const parsed = new Date(normalized);
+  if (Number.isNaN(parsed.getTime())) return "";
+  return parsed.toISOString().slice(0, 10);
+}
+
+function ensureSelectHasOption(select, value) {
+  if (!select || !value) return;
+  const normalizedValue = String(value);
+  const exists = Array.from(select.options).some((option) => option.value === normalizedValue);
+  if (!exists) {
+    const option = document.createElement("option");
+    option.value = normalizedValue;
+    option.textContent = normalizedValue;
+    select.appendChild(option);
+  }
+}
+
+function openStudentModal(student = null) {
+  const modal = document.querySelector("#student-modal");
+  const form = document.querySelector("#student-form");
+  document.querySelector("#modal-title").textContent = student ? "Edit Data" : "Tambah Data";
+  form.reset();
+
+  if (form.elements.program) {
+    form.elements.program.value = FIXED_PROGRAM_NAME;
+  }
+  if (form.elements.countryOrigin) {
+    form.elements.countryOrigin.value = "Indonesia";
+  }
+  if (form.elements.sourceSheet) {
+    form.elements.sourceSheet.value = "Manual Entry";
+  }
+  if (form.elements.adminNotes) {
+    form.elements.adminNotes.value = "";
+  }
+  if (!student) {
+    if (form.elements.entryYear) {
+      form.elements.entryYear.value = new Date().getFullYear();
+    }
+    if (form.elements.academicStatus) {
+      form.elements.academicStatus.value = "Aktif";
+    }
+  }
+
+  if (student) {
+    Object.entries(student).forEach(([key, value]) => {
+      if (form.elements[key] && key !== "photo") {
+        if (["birthDate", "firstEntryDate", "activeStatusDate"].includes(key)) {
+          form.elements[key].value = normalizeDateInputValue(value);
+        } else {
+          form.elements[key].value = value ?? "";
+        }
+      }
+    });
+    if (form.elements.program && !form.elements.program.value) {
+      form.elements.program.value = FIXED_PROGRAM_NAME;
+    }
+    if (form.elements.sourceSheet) {
+      const sourceValue = normalizeSourceSheetLabel(student.sourceSheet || "Manual Entry");
+      ensureSelectHasOption(form.elements.sourceSheet, sourceValue);
+      form.elements.sourceSheet.value = sourceValue;
+    }
+    if (form.elements.adminNotes) {
+      form.elements.adminNotes.value = student.rawFields?.catatan_administrasi?.value || "";
+    }
+    if (form.elements.birthDate && !form.elements.birthDate.value) {
+      form.elements.birthDate.value = normalizeDateInputValue(student.rawFields?.tanggal_lahir?.value || student.birthDate || "");
+    }
+    if (form.elements.firstEntryDate && !form.elements.firstEntryDate.value) {
+      form.elements.firstEntryDate.value = normalizeDateInputValue(student.rawFields?.tanggal_pertama_masuk_mahad_aly?.value || student.firstEntryDate || "");
+    }
+    if (form.elements.activeStatusDate && !form.elements.activeStatusDate.value) {
+      form.elements.activeStatusDate.value = normalizeDateInputValue(student.rawFields?.tanggal_mulai_aktif_cuti?.value || student.activeStatusDate || "");
+    }
+  }
+
+  modal.classList.remove("hidden");
+}
+
+function closeStudentModal() {
+  document.querySelector("#student-modal").classList.add("hidden");
+}
+
+function openImportModal() {
+  document.querySelector("#import-modal").classList.remove("hidden");
+}
+
+function closeImportModal() {
+  document.querySelector("#import-modal").classList.add("hidden");
+}
+
+function openStudentDetail(student) {
+  state.selectedStudent = student;
+  const modal = document.querySelector("#student-detail-modal");
+  const summary = document.querySelector("#student-detail-summary");
+  const rawFields = Object.values(student.rawFields || {}).map((field) => ({
+    ...field,
+    label: prettifyWorkbookLabel(field.label || "")
+  }));
+  summary.innerHTML = `
+    <div class="grid gap-3 md:grid-cols-2">
+      <div class="rounded-2xl bg-slate-50 p-4">
+        <p class="text-xs font-bold uppercase tracking-[0.18em] text-slate-400">Identitas</p>
+        <p class="mt-3 text-lg font-bold text-slate-800">${student.fullName}</p>
+        <p class="mt-1 text-sm text-slate-500">${student.nim} • ${student.program}</p>
+        <p class="mt-1 text-sm text-slate-500">${student.birthPlace}, ${student.birthDate}</p>
+      </div>
+      <div class="rounded-2xl bg-slate-50 p-4">
+        <p class="text-xs font-bold uppercase tracking-[0.18em] text-slate-400">Sumber Data</p>
+        <p class="mt-3 text-base font-bold text-slate-800">${student.sourceSheet || "Manual Entry"}</p>
+        <p class="mt-1 text-sm text-slate-500">Baris Excel: ${student.sourceRowNumber || "-"}</p>
+        <p class="mt-1 text-sm text-slate-500">Status: ${student.academicStatus}</p>
+      </div>
+    </div>
+    <div class="mt-5 grid gap-3 md:grid-cols-2 xl:grid-cols-3">
+      ${rawFields
+        .map(
+          (field) => `
+            <div class="rounded-2xl border border-slate-100 bg-white p-4">
+              <p class="text-xs font-bold uppercase tracking-[0.14em] text-slate-400">${field.label}</p>
+              <p class="mt-2 text-sm leading-6 text-slate-700">${field.value}</p>
+            </div>`
+        )
+        .join("")}
+    </div>
+  `;
+  modal.classList.remove("hidden");
+}
+
+function closeStudentDetail() {
+  document.querySelector("#student-detail-modal")?.classList.add("hidden");
+}
+
+async function handleStudentSubmit(event) {
+  event.preventDefault();
+  const form = event.currentTarget;
+  const formData = new FormData(form);
+  const id = formData.get("id");
+
+  try {
+    await apiFetch(`/students${id ? `/${id}` : ""}`, {
+      method: id ? "PUT" : "POST",
+      body: formData
+    });
+    state.allStudents = [];
+    closeStudentModal();
+    await Promise.all([loadStudents(), loadDashboard()]);
+    showToast(id ? "Data berhasil diperbarui." : "Data berhasil ditambahkan.");
+  } catch (error) {
+    showToast(error.message, "error");
+  }
+}
+
+async function handleDeleteStudent(id) {
+  if (!window.confirm("Hapus data mahasantri ini?")) return;
+  try {
+    await apiFetch(`/students/${id}`, { method: "DELETE" });
+    state.allStudents = [];
+    await Promise.all([loadStudents(), loadDashboard()]);
+    showToast("Data berhasil dihapus.");
+  } catch (error) {
+    showToast(error.message, "error");
+  }
+}
+
+async function handleBulkValidate(mode) {
+  const value = mode === "sourceSheet"
+    ? document.querySelector("#source-filter")?.value
+    : document.querySelector("#year-filter")?.value;
+  if (!value) {
+    showToast(
+      mode === "sourceSheet"
+        ? "Pilih sheet sumber terlebih dahulu."
+        : "Pilih angkatan terlebih dahulu.",
+      "error"
+    );
+    return;
+  }
+  const label = mode === "sourceSheet" ? `sheet ${value}` : `angkatan ${value}`;
+  if (!window.confirm(`Validasi dan kunci semua data pada ${label}?`)) return;
+  setValidationButtonState(true, "Memvalidasi...");
+  try {
+    const data = await apiFetch("/students/validate-bulk", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ mode, value })
+    });
+    state.allStudents = [];
+    await Promise.all([loadStudents(), loadDashboard()]);
+    showToast(data.message || "Validasi massal berhasil.");
+  } catch (error) {
+    showToast(error.message, "error");
+  } finally {
+    setValidationButtonState(false);
+  }
+}
+
+async function handleSheetSync() {
+  setValidationButtonState(true, "Menyinkronkan...");
+  try {
+    state.allStudents = [];
+    invalidateGoogleSheetsBootstrapCache();
+
+    if (runtime.sheetsMode) {
+      await getAllStudentsForCurrentMode(true);
+    }
+
+    await loadDashboard();
+
+    if (state.studentsLoaded || state.currentView === "students") {
+      state.pagination.page = 1;
+      state.visibleStudents = [];
+      await loadStudents();
+    }
+
+    showToast("Data aplikasi berhasil disinkronkan dengan Google Sheet.");
+  } catch (error) {
+    showToast(error.message || "Sinkronisasi dengan Google Sheet gagal.", "error");
+  } finally {
+    setValidationButtonState(false);
+  }
+}
+
+async function handleImportSubmit(event) {
+  event.preventDefault();
+  const form = event.currentTarget;
+  try {
+    const data = await apiFetch("/students/import", {
+      method: "POST",
+      body: new FormData(form)
+    });
+    state.allStudents = [];
+    closeImportModal();
+    await Promise.all([loadStudents(), loadDashboard()]);
+    showToast(data.message);
+  } catch (error) {
+    showToast(error.message, "error");
+  }
+}
+
+async function handleExport(type) {
+  try {
+    if (type === "excel") {
+      await exportWorkbookExcel();
+      return;
+    }
+    const params = new URLSearchParams(
+      Object.fromEntries(Object.entries(state.filters).filter(([, value]) => value))
+    );
+    const response = await apiFetch(`/students/export/${type}?${params.toString()}`);
+    const blob = await response.blob();
+    const url = URL.createObjectURL(blob);
+    const anchor = document.createElement("a");
+    anchor.href = url;
+    anchor.download = type === "excel" ? "laporan-mahasantri.csv" : "laporan-mahasantri.pdf";
+    anchor.click();
+    URL.revokeObjectURL(url);
+  } catch (error) {
+    showToast(error.message, "error");
+  }
+}
+
+function handleFilterChange() {
+  state.filters.search = document.querySelector("#search-input").value.trim();
+  state.filters.sourceSheet = document.querySelector("#source-filter")?.value || "";
+  state.filters.entryYear = document.querySelector("#year-filter")?.value || "";
+  state.filters.academicStatus = document.querySelector("#status-filter").value;
+  state.pagination.page = 1;
+  state.visibleStudents = [];
+  renderActiveFilterSummary();
+  loadStudents();
+}
+
+function resetStudentFilters() {
+  state.filters.search = "";
+  state.filters.sourceSheet = "";
+  state.filters.entryYear = "";
+  state.filters.academicStatus = "";
+  state.pagination.page = 1;
+  state.visibleStudents = [];
+
+  const search = document.querySelector("#search-input");
+  const source = document.querySelector("#source-filter");
+  const year = document.querySelector("#year-filter");
+  const status = document.querySelector("#status-filter");
+
+  if (search) search.value = "";
+  if (source) source.value = "";
+  if (year) year.value = "";
+  if (status) status.value = "";
+  renderActiveFilterSummary();
+  loadStudents();
+}
+
+function debounce(fn, delay) {
+  let timer;
+  return (...args) => {
+    clearTimeout(timer);
+    timer = setTimeout(() => fn(...args), delay);
+  };
+}
+
+function formatDateTime(value) {
+  return new Intl.DateTimeFormat("id-ID", {
+    dateStyle: "medium",
+    timeStyle: "short"
+  }).format(new Date(value));
+}
+
+function escapeHtml(value) {
+  return String(value ?? "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
+function normalizeLabel(value) {
+  return normalizeString(value).toLowerCase();
+}
+
+function findRawFieldValue(student, patterns = [], fallback = "") {
+  const entries = Object.values(student.rawFields || {});
+  const normalizedPatterns = patterns.map((pattern) => normalizeLabel(pattern));
+  for (const field of entries) {
+    const target = `${normalizeLabel(field.label)} ${normalizeLabel(field.value)}`;
+    if (normalizedPatterns.some((pattern) => target.includes(pattern))) {
+      return field.value ?? fallback;
+    }
+  }
+  return fallback;
+}
+
+function buildRawDate(student, prefix, fallback = "") {
+  const day = findRawFieldValue(student, [`${prefix} tgl`]);
+  const month = findRawFieldValue(student, [`${prefix} bln`]);
+  const year = findRawFieldValue(student, [`${prefix} thn`]);
+  if (day || month || year) {
+    return [day, month, year].filter(Boolean).join("/");
+  }
+  return fallback;
+}
+
+function getRawFieldValueByLabels(student, labels = [], fallback = "") {
+  const entries = Object.values(student.rawFields || {});
+  const normalizedLabels = labels.map((label) => normalizeLabel(label));
+  for (const field of entries) {
+    const current = normalizeLabel(field.label);
+    if (normalizedLabels.includes(current)) {
+      return field.value ?? fallback;
+    }
+  }
+  return getRawFieldValueByDescriptor(student, labels, fallback);
+}
+
+function getRawFieldValueByDescriptor(student, labels = [], fallback = "") {
+  const entries = Object.values(student.rawFields || {});
+  const normalizedLabels = labels.map((label) => normalizeLabel(label)).filter(Boolean);
+  for (const field of entries) {
+    const fieldLabel = normalizeLabel(field.label);
+    if (!fieldLabel) continue;
+    if (
+      normalizedLabels.some(
+        (label) =>
+          fieldLabel.includes(label) ||
+          label.includes(fieldLabel)
+      )
+    ) {
+      return field.value ?? fallback;
+    }
+  }
+  return fallback;
+}
+
+function parseDateParts(value) {
+  const normalized = String(value || "").trim();
+  if (!normalized) return ["", "", ""];
+  if (/^\d{4}-\d{2}-\d{2}$/.test(normalized)) {
+    const [year, month, day] = normalized.split("-");
+    return [String(Number(day)), String(Number(month)), year];
+  }
+  const match = normalized.match(/^(\d{1,2})[\/.\-](\d{1,2})[\/.\-](\d{2,4})$/);
+  if (match) return [match[1], match[2], match[3]];
+  return ["", "", ""];
+}
+
+function getRawDateParts(student, prefix, fallback = "") {
+  const day = getRawFieldValueByLabels(student, [`${prefix} tgl`]);
+  const month = getRawFieldValueByLabels(student, [`${prefix} bln`]);
+  const year = getRawFieldValueByLabels(student, [`${prefix} thn`]);
+  if (day || month || year) return [day, month, year];
+  const singleValue = getRawFieldValueByLabels(student, [prefix], fallback);
+  return parseDateParts(singleValue || fallback);
+}
+
+function buildColumn(label, getter, width = 14) {
+  return { label, getter, width };
+}
+
+function getRowNumber(student, index) {
+  return getRawFieldValueByLabels(student, ["no"], student.sourceRowNumber || index + 1);
+}
+
+const WORKBOOK_TEMPLATE_DATA = window.WORKBOOK_TEMPLATE_DATA || {};
+const WORKBOOK_TEMPLATE_BASE64 = window.WORKBOOK_TEMPLATE_BASE64 || "";
+const EXPORT_WORKBOOK_SHEET_ORDER = [
+  "Program Tamhidiyah",
+  "2017-2020",
+  "2021-2022",
+  "2022-2023",
+  "2023-2024",
+  "2024-2025",
+  "Penerima Besiswa",
+  "Data Mahasantri status Siswa"
+];
+const EXCEL_HEADER_FILL = "FFFFFF00";
+const EXCEL_HEADER_FONT = "FFFFFFFF";
+const EXCEL_BORDER_COLOR = "FF000000";
+
+function getExportSheetName(student) {
+  return normalizeSourceSheetLabel(student.sourceSheet || "Manual Entry");
+}
+
+function isScholarshipRecipient(student) {
+  const scholarship = [
+    getRawFieldValueByLabels(student, ["Status Penerima Beasiswa"], student.scholarshipStatus || ""),
+    getRawFieldValueByLabels(student, ["Status Penerima Beasiswa Mahasantri Miskin"], student.scholarshipPoor || ""),
+    getRawFieldValueByLabels(student, ["Status Penerima Beasiswa Bidik Misi"], student.scholarshipBidikMisi || ""),
+    getRawFieldValueByLabels(student, ["Status Penerima Beasiswa Lain"], "")
+  ]
+    .map((value) => String(value || "").trim().toLowerCase())
+    .filter(Boolean);
+  return scholarship.some((value) => !["0", "-", "tidak", "tidak ada", "false"].includes(value));
+}
+
+function getWorkbookTemplate(sheetName) {
+  return WORKBOOK_TEMPLATE_DATA[sheetName] || null;
+}
+
+function getWorkbookExportGroups(students) {
+  const normalizedStudents = students.map((student) => normalizeStudentForApp(student));
+  return EXPORT_WORKBOOK_SHEET_ORDER.map((sheetName) => ({
+    sheetName,
+    template: getWorkbookTemplate(sheetName),
+    rows: normalizedStudents.filter((student) => getExportSheetName(student) === sheetName)
+  })).filter((group) => group.template);
+}
+
+function expandWorkbookHeaderRows(template) {
+  const rows = (template.rows || []).map((row) => row.slice());
+  (template.merges || []).forEach((merge) => {
+    const label = rows[merge.s.r]?.[merge.s.c] ?? "";
+    for (let r = merge.s.r; r <= merge.e.r; r += 1) {
+      for (let c = merge.s.c; c <= merge.e.c; c += 1) {
+        if (!rows[r]) rows[r] = [];
+        rows[r][c] = rows[r][c] || label;
+      }
+    }
+  });
+  return rows;
+}
+
+function getColumnDescriptor(template, colIndex) {
+  const expanded = template._expandedRows || (template._expandedRows = expandWorkbookHeaderRows(template));
+  const labels = expanded
+    .map((row) => String(row?.[colIndex] || "").trim())
+    .filter(Boolean)
+    .filter((label, index, array) => array.indexOf(label) === index);
+  return labels;
+}
+
+function getColumnHeaderCell(template, rowIndex, colIndex) {
+  const covered = (template.merges || []).find(
+    (merge) =>
+      rowIndex >= merge.s.r &&
+      rowIndex <= merge.e.r &&
+      colIndex >= merge.s.c &&
+      colIndex <= merge.e.c
+  );
+  if (covered) {
+    if (covered.s.r !== rowIndex || covered.s.c !== colIndex) return null;
+    return {
+      label: template.rows?.[rowIndex]?.[colIndex] || "",
+      rowspan: covered.e.r - covered.s.r + 1,
+      colspan: covered.e.c - covered.s.c + 1
+    };
+  }
+  const label = template.rows?.[rowIndex]?.[colIndex] || "";
+  if (!label) return null;
+  return { label, rowspan: 1, colspan: 1 };
+}
+
+function descriptorIncludes(labels, pattern) {
+  const normalized = normalizeLabel(pattern);
+  return labels.some((label) => normalizeLabel(label).includes(normalized));
+}
+
+function getWorkbookColumnValue(student, labels, index, sheetName) {
+  const text = labels.map((label) => normalizeLabel(label)).join(" | ");
+  const has = (pattern) => text.includes(normalizeLabel(pattern));
+
+  if (!labels.length) return "";
+  if (has("nirm")) return getRawFieldValueByDescriptor(student, labels, "");
+  if (sheetName === "Penerima Besiswa" && labels.length === 1 && has("status")) {
+    return getRawFieldValueByLabels(student, ["Status Keaktifan"], student.academicStatus || "");
+  }
+  if (has("no") && !has("no. kk")) return getRowNumber(student, index);
+  if (has("nomor statistik ma'had aly")) return getRawFieldValueByLabels(student, ["Nomor Statistik Ma'had Aly"], student.statisticsNumber || "");
+  if (has("nomor induk kependudukan") || (has("nik") && !has("ayah/wali") && !has("ibu/wali"))) {
+    return getRawFieldValueByLabels(student, ["Nomor Induk Kependudukan (NIK)", "NIK"], student.nik || "");
+  }
+  if (has("nama lengkap mahasantri")) return getRawFieldValueByLabels(student, ["Nama Lengkap Mahasantri"], student.fullName || "");
+  if (has("nomor induk") && has("mahasantri")) return getRawFieldValueByLabels(student, ["Nomor Induk Mahasantri (NIM)", "NIM"], student.nim || "");
+  if (has("tempat lahir") && !has("ayah/wali") && !has("ibu/wali")) return getRawFieldValueByLabels(student, ["Tempat Lahir"], student.birthPlace || "");
+  if (has("tanggal lahir") && has("tgl")) return getRawDateParts(student, "Tanggal Lahir", student.birthDate || "")[0];
+  if (has("tanggal lahir") && has("bln")) return getRawDateParts(student, "Tanggal Lahir", student.birthDate || "")[1];
+  if (has("tanggal lahir") && has("thn")) return getRawDateParts(student, "Tanggal Lahir", student.birthDate || "")[2];
+  if (has("jenis kelamin")) return getRawFieldValueByLabels(student, ["Jenis Kelamin"], student.gender || "");
+  if (has("asal negara")) return getRawFieldValueByLabels(student, ["Asal Negara"], student.countryOrigin || "");
+  if (has("tanggal pertama masuk ma'had aly") && has("tgl")) return getRawDateParts(student, "Tanggal Pertama Masuk Ma'had Aly", student.firstEntryDate || "")[0];
+  if (has("tanggal pertama masuk ma'had aly") && has("bln")) return getRawDateParts(student, "Tanggal Pertama Masuk Ma'had Aly", student.firstEntryDate || "")[1];
+  if (has("tanggal pertama masuk ma'had aly") && has("thn")) return getRawDateParts(student, "Tanggal Pertama Masuk Ma'had Aly", student.firstEntryDate || "")[2];
+  if (has("status keaktifan")) return getRawFieldValueByLabels(student, ["Status Keaktifan"], student.academicStatus || "");
+  if (has("tanggal mulai aktif/cuti") && has("tgl")) return getRawDateParts(student, "Tanggal Mulai Aktif/Cuti", student.activeStatusDate || "")[0];
+  if (has("tanggal mulai aktif/cuti") && has("bln")) return getRawDateParts(student, "Tanggal Mulai Aktif/Cuti", student.activeStatusDate || "")[1];
+  if (has("tanggal mulai aktif/cuti") && has("thn")) return getRawDateParts(student, "Tanggal Mulai Aktif/Cuti", student.activeStatusDate || "")[2];
+  if (has("jumlah saudara")) return getRawFieldValueByLabels(student, ["Jumlah Saudara"], student.siblingsCount || "");
+  if (has("anak ke")) return getRawFieldValueByLabels(student, ["Anak Ke"], student.childOrder || "");
+  if (has("jenjang pendidikan") && !has("selain di ma'had aly") && !has("orangtua/wali")) return getRawFieldValueByLabels(student, ["Jenjang Pendidikan"], student.educationLevel || "");
+  if (has("takhasus")) return getRawFieldValueByLabels(student, ["Takhasus"], student.takhasus || "");
+  if (has("kekhususan/konsentrasi")) return getRawFieldValueByLabels(student, ["Kekhususan/Konsentrasi"], student.concentration || "");
+  if (has("semester yang sedang dijalani")) return getRawFieldValueByLabels(student, ["Semester Yang Sedang Dijalani"], student.currentSemester || "");
+  if (has("asal jenjang pendidikan sebelumnya")) return getRawFieldValueByLabels(student, ["Asal Jenjang Pendidikan Sebelumnya"], student.previousEducationOrigin || "");
+  if (has("indeks prestasi kumulatif")) return getRawFieldValueByLabels(student, ["Indeks Prestasi Kumulatif (IPK)"], "");
+  if (has("tingkat")) return getRawFieldValueByLabels(student, ["Jenjang Pendidikan Sebelumnya - Tingkat", "TINGKAT"], student.previousSchoolLevel || "");
+  if (has("kelas")) return getRawFieldValueByLabels(student, ["Jenjang Pendidikan Sebelumnya - Kelas", "KELAS"], student.previousSchoolClass || "");
+  if (has("tahun masuk")) {
+    if (has("jenjang penddikan selain di ma'had aly") || has("sltp/slta") || has("perguruan tinggi")) {
+      return getRawFieldValueByLabels(student, ["Jenjang Pendidikan Sebelumnya - Tahun Masuk", "TAHUN MASUK"], student.previousSchoolEntryYear || "");
+    }
+    return getRawFieldValueByLabels(student, ["TAHUN MASUK"], "");
+  }
+  if (has("fakultas")) return getRawFieldValueByLabels(student, ["Jenjang Pendidikan Sebelumnya - Fakultas", "FAKULTAS"], student.previousSchoolFaculty || "");
+  if (has("prodi")) return getRawFieldValueByLabels(student, ["Jenjang Pendidikan Sebelumnya - Prodi", "PRODI"], student.previousSchoolProgram || "");
+  if (has("no. kk") || has("no kk")) return getRawFieldValueByLabels(student, ["NO. KK", "No. KK"], "");
+  if (has("sumber utama biaya pendidikan")) return getRawFieldValueByLabels(student, ["Sumber Utama Biaya Pendidikan"], student.fundingSource || "");
+  if (has("rata-rata penghasilan")) return getRawFieldValueByLabels(student, ["Rata-Rata Penghasilan Orangtua/Wali per Bulan"], student.parentIncome || "");
+  if (has("status penerima beasiswa mahasantri miskin")) return getRawFieldValueByLabels(student, ["Status Penerima Beasiswa Mahasantri Miskin"], student.scholarshipPoor || "");
+  if (has("status penerima beasiswa") && has("bidik misi")) return getRawFieldValueByLabels(student, ["Status Penerima Beasiswa Bidik Misi"], student.scholarshipBidikMisi || "");
+  if (has("status penerima beasiswa lain")) return getRawFieldValueByLabels(student, ["Status Penerima Beasiswa Lain"], "");
+  if (has("status penerima beasiswa")) return getRawFieldValueByLabels(student, ["Status Penerima Beasiswa", "Status Penerima Beasiswa Lain"], student.scholarshipStatus || "");
+  if (has("alamat")) return getRawFieldValueByLabels(student, ["Alamat"], student.address || "");
+  if (has("kab./kota")) return getRawFieldValueByLabels(student, ["Kab./Kota"], student.city || "");
+  if (has("provinsi")) return getRawFieldValueByLabels(student, ["Provinsi"], student.province || "");
+
+  if (has("nama orangtua/wali") || has("ayah/wali") || has("ibu/wali")) {
+    if ((has("nik") && has("ayah/wali")) || (has("nik") && descriptorIncludes(labels, "ayah/wali"))) {
+      return getRawFieldValueByLabels(student, ["NIK Ayah/Wali"], student.fatherNik || "");
+    }
+    if ((has("nik") && has("ibu/wali")) || (has("nik") && descriptorIncludes(labels, "ibu/wali"))) {
+      return getRawFieldValueByLabels(student, ["NIK Ibu/Wali"], student.motherNik || "");
+    }
+    if (has("tempat/tgl.lahir") && has("ayah/wali")) return getRawFieldValueByLabels(student, ["TEMPAT/TGL.LAHIR Ayah/Wali"], student.fatherBirthInfo || "");
+    if (has("tempat/tgl.lahir") && has("ibu/wali")) return getRawFieldValueByLabels(student, ["TEMPAT/TGL.LAHIR Ibu/Wali"], student.motherBirthInfo || "");
+    if (has("pekerjaan") && has("ayah/wali")) return getRawFieldValueByLabels(student, ["Pekerjaan Orangtua/Wali Ayah/Wali"], student.fatherJob || "");
+    if (has("pekerjaan") && has("ibu/wali")) return getRawFieldValueByLabels(student, ["Pekerjaan Orangtua/Wali Ibu/Wali"], student.motherJob || "");
+    if (has("pendidikan") && has("ayah/wali")) return getRawFieldValueByLabels(student, ["Pendidikan Orangtua/Wali Ayah/Wali"], student.fatherEducation || "");
+    if (has("pendidikan") && has("ibu/wali")) return getRawFieldValueByLabels(student, ["Pendidikan Orangtua/Wali Ibu/Wali"], student.motherEducation || "");
+    if (has("ayah/wali")) return getRawFieldValueByLabels(student, ["Nama Orangtua/Wali Ayah/Wali", "Nama Ayah/Wali"], student.fatherName || "");
+    if (has("ibu/wali")) return getRawFieldValueByLabels(student, ["Nama Orangtua/Wali Ibu/Wali", "Nama Ibu/Wali"], student.motherName || "");
+  }
+
+  return getRawFieldValueByDescriptor(student, labels, "");
+}
+
+function buildWorkbookBodyRow(template, sheetName, student, index) {
+  const row = Array(template.colCount).fill("");
+  for (let col = 0; col < template.colCount; col += 1) {
+    row[col] = String(getWorkbookColumnValue(student, getColumnDescriptor(template, col), index, sheetName) ?? "");
+  }
+  return row;
+}
+
+function buildWorkbookSheetMatrix(template, sheetName, rows) {
+  const header = (template.rows || []).map((row) => row.slice());
+  const body = rows.map((student, index) => buildWorkbookBodyRow(template, sheetName, student, index));
+  return {
+    aoa: [...header, ...body],
+    merges: template.merges || [],
+    cols: (template.widths || []).map((width) => ({ wch: Math.max(6, Math.round(width || 10)) }))
+  };
+}
+
+function decodeBase64Workbook(base64) {
+  const binary = atob(base64);
+  const length = binary.length;
+  const bytes = new Uint8Array(length);
+  for (let index = 0; index < length; index += 1) {
+    bytes[index] = binary.charCodeAt(index);
+  }
+  return bytes.buffer;
+}
+
+function downloadExactWorkbookTemplate(base64, fileName) {
+  const buffer = decodeBase64Workbook(base64);
+  const blob = new Blob(
+    [buffer],
+    {
+      type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+    }
+  );
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = fileName;
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+function setWorksheetCellValue(worksheet, rowIndex, colIndex, value) {
+  const ref = XLSX.utils.encode_cell({ r: rowIndex, c: colIndex });
+  const normalized = value == null ? "" : value;
+  const existingCell = worksheet[ref];
+  const nextType = typeof normalized === "number" && !Number.isNaN(normalized) ? "n" : "s";
+  if (existingCell) {
+    existingCell.v = normalized;
+    existingCell.t = nextType;
+    delete existingCell.w;
+    delete existingCell.f;
+    return;
+  }
+  worksheet[ref] = { t: nextType, v: normalized };
+}
+
+function rewriteWorkbookSheetData(worksheet, template, sheetName, rows) {
+  const headerRows = (template.rows || []).length;
+  const totalCols = template.colCount || 0;
+  const range = XLSX.utils.decode_range(worksheet["!ref"] || `A1:${XLSX.utils.encode_cell({ r: headerRows, c: Math.max(totalCols - 1, 0) })}`);
+  const bodyStartRow = headerRows;
+  const bodyEndRow = bodyStartRow + rows.length - 1;
+  const clearUntilRow = Math.max(range.e.r, bodyEndRow);
+
+  for (let rowIndex = bodyStartRow; rowIndex <= clearUntilRow; rowIndex += 1) {
+    for (let colIndex = 0; colIndex < totalCols; colIndex += 1) {
+      setWorksheetCellValue(worksheet, rowIndex, colIndex, "");
+    }
+  }
+
+  rows.forEach((student, index) => {
+    const rowValues = buildWorkbookBodyRow(template, sheetName, student, index);
+    rowValues.forEach((value, colIndex) => {
+      setWorksheetCellValue(worksheet, bodyStartRow + index, colIndex, value);
+    });
+  });
+
+  const endRow = Math.max(headerRows - 1, bodyEndRow);
+  worksheet["!ref"] = XLSX.utils.encode_range({
+    s: { r: 0, c: 0 },
+    e: { r: endRow, c: Math.max(totalCols - 1, 0) }
+  });
+}
+
+function getWorkbookHeaderCellStyle(sheetName) {
+  const baseFontSize = sheetName === "Penerima Besiswa" ? 12 : 9;
+  return {
+    font: {
+      bold: true,
+      color: { rgb: EXCEL_HEADER_FONT },
+      sz: baseFontSize,
+      name: "Arial"
+    },
+    fill: {
+      patternType: "solid",
+      fgColor: { rgb: EXCEL_HEADER_FILL },
+      bgColor: { rgb: EXCEL_HEADER_FILL }
+    },
+    alignment: {
+      horizontal: "center",
+      vertical: "center",
+      wrapText: true
+    },
+    border: {
+      top: { style: "thin", color: { rgb: EXCEL_BORDER_COLOR } },
+      right: { style: "thin", color: { rgb: EXCEL_BORDER_COLOR } },
+      bottom: { style: "thin", color: { rgb: EXCEL_BORDER_COLOR } },
+      left: { style: "thin", color: { rgb: EXCEL_BORDER_COLOR } }
+    }
+  };
+}
+
+function getWorkbookBodyCellStyle() {
+  return {
+    alignment: {
+      vertical: "top",
+      wrapText: true
+    },
+    border: {
+      top: { style: "thin", color: { rgb: EXCEL_BORDER_COLOR } },
+      right: { style: "thin", color: { rgb: EXCEL_BORDER_COLOR } },
+      bottom: { style: "thin", color: { rgb: EXCEL_BORDER_COLOR } },
+      left: { style: "thin", color: { rgb: EXCEL_BORDER_COLOR } }
+    }
+  };
+}
+
+function applyWorkbookExcelStyles(worksheet, template, sheetName, rowCount) {
+  if (!window.XLSX?.utils?.encode_cell) return;
+  const headerStyle = getWorkbookHeaderCellStyle(sheetName);
+  const bodyStyle = getWorkbookBodyCellStyle();
+  const headerRows = (template.rows || []).length;
+  const totalCols = template.colCount || 0;
+
+  for (let rowIndex = 0; rowIndex < headerRows; rowIndex += 1) {
+    for (let colIndex = 0; colIndex < totalCols; colIndex += 1) {
+      const ref = XLSX.utils.encode_cell({ r: rowIndex, c: colIndex });
+      if (!worksheet[ref]) continue;
+      worksheet[ref].s = headerStyle;
+    }
+  }
+
+  for (let rowIndex = headerRows; rowIndex < headerRows + rowCount; rowIndex += 1) {
+    for (let colIndex = 0; colIndex < totalCols; colIndex += 1) {
+      const ref = XLSX.utils.encode_cell({ r: rowIndex, c: colIndex });
+      if (!worksheet[ref]) continue;
+      worksheet[ref].s = bodyStyle;
+    }
+  }
+}
+
+async function getStudentsForWorkbookExport() {
+  const cachedStudents = await getAllStudentsForCurrentMode(true);
+  if (cachedStudents) {
+    state.allStudents = cachedStudents.map((student) => normalizeStudentForApp(student));
+    return state.allStudents;
+  }
+  const response = await apiFetch("/students?page=1&limit=5000");
+  const normalized = (response.data || []).map((student) => normalizeStudentForApp(student));
+  state.allStudents = normalized;
+  return normalized;
+}
+
+async function exportWorkbookExcel() {
+  if (!window.XLSX) {
+    throw new Error("Library Excel belum tersedia di aplikasi.");
+  }
+
+  const students = await getStudentsForWorkbookExport();
+  const groups = getWorkbookExportGroups(students);
+  let workbook = null;
+
+  if (WORKBOOK_TEMPLATE_BASE64) {
+    const templateBuffer = decodeBase64Workbook(WORKBOOK_TEMPLATE_BASE64);
+    workbook = XLSX.read(templateBuffer, {
+      type: "array",
+      cellStyles: true,
+      cellDates: true
+    });
+    groups.forEach(({ sheetName, template, rows }) => {
+      const worksheet = workbook.Sheets[sheetName];
+      if (!worksheet || !template) return;
+      rewriteWorkbookSheetData(worksheet, template, sheetName, rows);
+      applyWorkbookExcelStyles(worksheet, template, sheetName, rows.length);
+    });
+  } else {
+    workbook = XLSX.utils.book_new();
+    groups.forEach(({ sheetName, template, rows }) => {
+      const { aoa, merges, cols } = buildWorkbookSheetMatrix(template, sheetName, rows);
+      const worksheet = XLSX.utils.aoa_to_sheet(aoa);
+      worksheet["!merges"] = merges;
+      worksheet["!cols"] = cols;
+      applyWorkbookExcelStyles(worksheet, template, sheetName, rows.length);
+      XLSX.utils.book_append_sheet(workbook, worksheet, sheetName.slice(0, 31));
+    });
+  }
+
+  XLSX.writeFile(workbook, "Data Mahasantri Ma'had Aly NJ.xlsx");
+}
+
+async function boot() {
+  if (runtime.localMode) {
+    document.title += " | Mode Lokal";
+  }
+  state.user = null;
+  clearLocalSession();
+  renderLogin();
+}
+
+boot();
+
+</script>
+</body>
+</html>
